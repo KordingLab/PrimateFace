@@ -189,13 +189,12 @@ class PrimateFaceProcessor:
         # Initialize detection model
         if self._det_backend == "rfdetr":
             from rfdetr import RFDETRMedium
-            rfdetr_dev = "cuda" if str(device).startswith("cuda") else str(device)
             self.det_model = RFDETRMedium(
                 pretrain_weights=det_checkpoint,
                 resolution=960,
                 positional_encoding_size=60,
                 num_classes=1,
-                device=rfdetr_dev,
+                device=str(device),
             )
         else:
             from mmdet.apis import init_detector

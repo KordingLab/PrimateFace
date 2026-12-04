@@ -202,13 +202,12 @@ class ModelManager:
 
         resolution = int(kwargs.get("resolution", 960))
         num_classes = int(kwargs.get("num_classes", 1))
-        rfdetr_dev = "cuda" if str(device).startswith("cuda") else str(device)
         model = RFDETRMedium(
             pretrain_weights=str(checkpoint_path),
             resolution=resolution,
             positional_encoding_size=resolution // 16,
             num_classes=num_classes,
-            device=rfdetr_dev,
+            device=str(device),
         )
         metadata = {
             "framework": "rfdetr",
