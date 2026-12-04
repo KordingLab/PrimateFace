@@ -1,173 +1,103 @@
-# GUI Module - Interactive Pseudo-Labeling and Refinement
+# GUI Module — Pseudo-Labeling & COCO Generation
 
-Generate and refine annotations for primate face analysis. Core functionality:
-- Multi-framework detection (RF-DETR default Apache-2.0, MMDetection)
-- Pose estimation with flexible skeletons
-- SAM-based mask refinement
-- Interactive annotation GUI
-- Parallel GPU processing
+Generate COCO-format face and 68-point landmark annotations from images and videos using `RF-DETR-M` (Apache-2.0 default), legacy MMDetection, MMPose, optional SAM mask refinement, and multi-GPU video processing.
 
 ![GUI Annotation Interface](../docs/visuals/gui.png)
 
 ## Installation
 
-```bash
-# Core dependencies
-uv pip install -e ".[gui]"
+Requires Python 3.10+ (`>=3.9`) with PyTorch installed (see root [README](../README.md)):
 
-# Optional: SAM support (permissively licensed; no AGPL packages required)
-pip install segment-anything
+```bash
+uv pip install -e ".[rfdetr,gui]"      # Default RF-DETR-M detector + GUI dependencies
+uv pip install segment-anything        # Optional: SAM mask refinement (Apache-2.0)
 ```
 
-## Core Usage
+For MMPose 68-point landmarks (or legacy MMDetection), follow the setup steps in [`demos/README.md`](../demos/README.md).
 
-### 1. Generate Annotations
+## Usage
+
+### Python API
 
 ```python
-from gui import Detector, PoseEstimator, ImageCOCOConverter
+from gui import Detector, PoseEstimator, ImageCOCOConverter, VideoCOCOConverter
 
-# Initialize models
-detector = Detector("mmdet", config_path="det.py", checkpoint_path="det.pth")
-pose = PoseEstimator("mmpose", config_path="pose.py", checkpoint_path="pose.pth")
+detector = Detector("rfdetr", checkpoint_path="primateface_rfdetr_m_v1.0.0.pth")
+pose = PoseEstimator("mmpose", config_path="mmpose_config.py", checkpoint_path="mmpose_checkpoint.pth")
 
-# Process images
-converter = ImageCOCOConverter(detector, pose, output_dir="./output")
-json_path = converter.process_directory("./images")
+# Images -> COCO JSON
+img_converter = ImageCOCOConverter(detector, pose, output_dir="./output")
+img_json = img_converter.process_directory("./images")
+
+# Video -> COCO JSON (every 30th frame)
+vid_converter = VideoCOCOConverter(detector, pose, output_dir="./output", frame_interval=30)
+vid_json = vid_converter.process_video("./video.mp4")
 ```
 
-Or via CLI:
+### CLI (`python -m gui.pseudolabel`)
+
+`--framework` defaults to `rfdetr`; MMPose requires both `--pose-config` and `--pose-checkpoint`.
+
 ```bash
+# Images: RF-DETR-M detection + MMPose 68-point landmarks
 python -m gui.pseudolabel generate \
     --input ./images --type image \
-    --det-checkpoint det.pth \
-    --pose-checkpoint pose.pth \
+    --det-checkpoint primateface_rfdetr_m_v1.0.0.pth \
+    --pose-config mmpose_config.py \
+    --pose-checkpoint mmpose_checkpoint.pth \
     --output-dir ./output
-```
 
-### 2. Process Videos
-
-```python
-from gui import VideoCOCOConverter
-
-converter = VideoCOCOConverter(detector, pose, frame_interval=30)
-json_path = converter.process_video("./video.mp4")
-```
-
-Or via CLI:
-```bash
+# Videos: detection every 30 frames
 python -m gui.pseudolabel generate \
     --input ./videos --type video \
-    --det-checkpoint det.pth \
+    --det-checkpoint primateface_rfdetr_m_v1.0.0.pth \
     --frame-interval 30 \
     --output-dir ./output
 ```
 
-### 3. Refine Annotations (Coming Soon)
+### Advanced CLI Options
 
-**Note**: Interactive refinement GUI is currently under development.
+```bash
+# Multi-GPU video processing
+python -m gui.pseudolabel generate \
+    --input ./videos --type video \
+    --det-checkpoint primateface_rfdetr_m_v1.0.0.pth \
+    --gpus 0 1 --jobs-per-gpu 2 --output-dir ./output
 
-For now, you can:
-- Use the `generate` command with review options
-- Edit COCO JSON files directly
-- Use third-party annotation tools that support COCO format
+# SAM mask refinement
+python -m gui.pseudolabel generate \
+    --input ./images --type image \
+    --det-checkpoint primateface_rfdetr_m_v1.0.0.pth \
+    --sam-checkpoint sam_vit_h.pth --output-dir ./output
 
-## Framework Options
+# Custom skeleton copied from an existing COCO file
+python -m gui.pseudolabel generate \
+    --input ./images --type image \
+    --det-checkpoint primateface_rfdetr_m_v1.0.0.pth \
+    --pose-config mmpose_config.py --pose-checkpoint mmpose_checkpoint.pth \
+    --coco-template existing_annotations.json --output-dir ./output
+```
 
-| Framework | Detection | Pose | Use Case |
-|-----------|-----------|------|-------|
-| `rfdetr` | ✓ | | **Default** (Apache-2.0, fast & accurate) |
-| `mmdet` | ✓ | | Legacy MMDetection comparator |
-| `mmpose` | | ✓ | **Default** (`ViTPose-L`, `HRNetV2-W18`, `RTMPose-M`) |
+## Reference
 
-## Processing Modes
+### Frameworks & Modes
 
-| Mode | Description | When to Use |
-|------|-------------|-------------|
-| `generate` | Auto-annotate with models | Initial labeling |
-| `detect` | Detection only | Bounding boxes |
-| `pose` | Add poses to detections | Keypoint refinement |
-| `refine` | Interactive GUI | Manual correction |
+| Mode | Description | Frameworks (`--framework` / `--pose-framework`) |
+|------|-------------|------------------------------------------------|
+| `generate` | Auto-annotate images or videos (det + optional pose/SAM) | Det: `rfdetr` (default), `mmdet` (legacy) |
+| `detect` | Bounding-box detection only | Pose: `mmpose` (`ViTPose-L`, `RTMPose-M`, `HRNetV2-W18`) |
+| `pose` | Add poses to an existing detection COCO JSON | |
+| `refine` | Interactive annotation refinement **(WIP)** | *In progress — use `--save-viz`, CVAT, or Label Studio for manual edits.* |
 
-## Common Options
+### Common `generate` Options
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--device` | CUDA device or 'cpu' | cuda:0 |
-| `--bbox-thr` | Detection confidence | 0.3 |
-| `--nms-thr` | NMS IoU threshold | 0.9 |
-| `--max-instances` | Max faces per image | 3 |
-| `--kpt-thr` | Keypoint confidence | 0.05 |
-| `--frame-interval` | Video frame sampling | 30 |
-| `--save-viz` | Save visualizations | False |
+| `--device` | CUDA device or `'cpu'` | `cuda:0` |
+| `--bbox-thr` / `--nms-thr` | Detection confidence / NMS IoU threshold | `0.3` / `0.9` |
+| `--max-instances` | Max faces per image | `3` |
+| `--kpt-thr` | Keypoint confidence threshold | `0.05` |
+| `--frame-interval` | Video frame sampling interval | `30` |
+| `--save-viz` | Save visualization images | `False` |
 
-## Advanced Features
-
-### Parallel GPU Processing
-```bash
-python -m gui.pseudolabel generate \
-    --input ./videos --type video \
-    --det-checkpoint det.pth \
-    --gpus 0 1 2 3 \
-    --jobs-per-gpu 2
-```
-
-### SAM Mask Refinement
-```bash
-python -m gui.pseudolabel generate \
-    --input ./images --type image \
-    --det-checkpoint det.pth \
-    --sam-checkpoint sam_vit_h.pth
-```
-
-### Custom Skeleton from COCO
-```bash
-python -m gui.pseudolabel generate \
-    --input ./images --type image \
-    --det-checkpoint det.pth \
-    --pose-checkpoint pose.pth \
-    --coco-template existing_annotations.json
-```
-
-## GUI Controls
-
-### Detection Review
-| Key | Action |
-|-----|--------|
-| `Space` | Accept and next |
-| `Delete` | Remove bbox |
-| `a` | Add new bbox |
-| `r` | Reset |
-| `s` | Save progress |
-| `←/→` | Navigate |
-
-### Pose Review
-| Key | Action |
-|-----|--------|
-| `Space` | Accept and next |
-| `v` | Toggle visibility |
-| `1-9` | Set confidence |
-| `h` | Toggle skeleton |
-| `z/x` | Point size |
-
-## Troubleshooting
-
-### CUDA Out of Memory
-- Reduce `--max-instances` (try 1)
-- Use `--device cpu` for CPU processing
-- Process in smaller batches
-
-### Import Errors
-- Verify installation: `pip install -e ".[gui]"`
-- Install frameworks: `mim install mmdet mmpose`
-- Check Python version (requires 3.8+)
-
-### Detection Issues
-- Lower `--bbox-thr` for more detections (try 0.1)
-- Adjust `--nms-thr` for overlapping faces (try 0.5)
-- Check model compatibility with your species
-
-## Documentation
-
-- **[Pseudo-Labeling & DINOv2 Guide](../docs/guides/annotation-and-selection.md)** - Complete workflow guide
-- **[Python API & CLI Reference](../docs/reference/api.md)** - Core API documentation
-- **[Main Documentation](https://kordinglab.com/PrimateFace/docs/)** - PrimateFace documentation
+See the [Annotation & Selection Guide](../docs/guides/annotation-and-selection.md) and [API Reference](../docs/reference/api.md) for full workflows.

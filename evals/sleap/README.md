@@ -1,53 +1,39 @@
-# SLEAP Training & Evaluation
+# SLEAP / SLEAP-NN Training & Evaluation
 
-Train and evaluate [SLEAP](https://sleap.ai/) pose estimation models using COCO-formatted annotations.
+Train and evaluate [SLEAP](https://sleap.ai/) 68-keypoint primate face models from COCO-formatted annotations.
 
-## Features
+## Pretrained v1.0.0 Checkpoint
 
-- Automatic COCO to SLEAP format conversion
-- Support for multiple training strategies
-- Cached preprocessing for faster iterations
-- NME evaluation with customizable normalization
+The released PrimateFace `v1.0.0` SLEAP-NN (PyTorch) ConvNeXt-Tiny checkpoint (`sleap_convnext_tiny_v1.0.0.ckpt`, BSD-3-Clause; `1.09%` median NME on `pose_test.json.gz`, *n* = 15,814 held-out faces) is available on:
+- **Hugging Face Models:** [`fparodi/primateface-models`](https://huggingface.co/fparodi/primateface-models) (`v1.0.0/cross_platform/sleap_convnext_tiny_v1.0.0.ckpt`)
 
-## Quick Start
-
+Download via:
 ```bash
-# Train a model
-python train_sleap_with_coco.py --profile baseline_large_rf.topdown.json --output_dir ./sleap_model
-
-# Evaluate model performance
-python evaluate_sleap_nme.py --model_dir ./sleap_model --test_json test.json
-
-# List available training profiles
-python train_sleap_with_coco.py --list-profiles
-
-# Train with custom settings
-python train_sleap_with_coco.py \
-    --profile baseline_medium_rf.topdown.json \
-    --epochs 50 \
-    --input-scale 0.5
+python demos/download_models.py --include-cross-platform ./models
 ```
 
-## Training Profiles
+## Quick Start (Legacy SLEAP 1.x TensorFlow Helpers)
 
-SLEAP offers various pre-configured training strategies:
+`train_sleap_with_coco.py` and `evaluate_sleap_nme.py` are legacy SLEAP 1.x (TensorFlow/Keras `.h5`) helper scripts preserved for reproducibility. Set `TRAIN_JSON_PATH`, `VAL_JSON_PATH`, `TEST_JSON_PATH`, and `IMAGE_DIR` at the top of the script before running:
 
-- **Receptive Fields**: `large_rf`, `medium_rf`, `small_rf` - Control context size
-- **Approaches**: 
-  - `topdown` - Instance detection followed by pose estimation
-  - `bottomup` - Keypoint detection followed by grouping
-  - `single` - Single instance scenarios
-  - `centroid` - Center-based instance detection
+```bash
+# Install legacy SLEAP 1.x in an isolated environment (see https://sleap.ai/installation.html)
 
-Example profiles: `baseline_large_rf.topdown.json`, `baseline.centroid.json`
+# List built-in SLEAP 1.x training profiles (running without --profile prints all profiles and exits)
+python evals/sleap/train_sleap_with_coco.py
 
-## Requirements
+# Convert COCO -> .slp and train with a built-in profile
+python evals/sleap/train_sleap_with_coco.py \
+    --profile baseline_large_rf.topdown.json \
+    --output_dir ./sleap_model \
+    --epochs 50 \
+    --input-scale 0.5
 
-Install [SLEAP](https://sleap.ai/installation.html) following their installation guide.
+# Evaluate a trained SLEAP 1.x model directory (positional model_dir; uses TEST_JSON_PATH in script)
+python evals/sleap/evaluate_sleap_nme.py ./sleap_model
+```
 
-## Key Features
-
-- **Automatic Conversion**: Seamlessly converts COCO annotations to SLEAP format
-- **Data Caching**: Preprocessed data cached for efficient re-training
-- **Flexible Architecture**: Choose from multiple model architectures and training strategies
-- **GPU Support**: Optimized for CUDA-enabled PyTorch via SLEAP-NN (`sleap_convnext_tiny_v1.0.0.ckpt`, 1.09% median NME on `pose_test`)
+## Notes
+- For the `v1.0.0` PyTorch checkpoint (`sleap_convnext_tiny_v1.0.0.ckpt`), use [SLEAP-NN](https://github.com/talmolab/sleap-nn) (`uv pip install sleap-nn`).
+- Legacy `train_sleap_with_coco.py` caches filtered RGB COCO JSONs (`*.filtered.json`) alongside the input files; pass `--force-filter` to rebuild, `--preload` to cache in RAM, or `--limit-images N` for smoke tests.
+- Built-in SLEAP 1.x profiles combine receptive field (`small_rf`, `medium_rf`, `large_rf`) and head type (`topdown`, `bottomup`, `single`, `centroid`).

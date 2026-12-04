@@ -1,6 +1,6 @@
 # Lightning Pose 2.0 Training & Evaluation
 
-Train and evaluate [Lightning Pose 2.0](https://github.com/danbider/lightning-pose) 68-keypoint primate face models on PrimateFace face crops with exact group-disjoint train/validation splits and anatomically symmetric COCO-68 horizontal-flip augmentation.
+Train and evaluate [Lightning Pose 2.0](https://github.com/paninski-lab/lightning-pose) 68-keypoint primate face models on PrimateFace face crops with exact group-disjoint train/validation splits and anatomically symmetric COCO-68 horizontal-flip augmentation.
 
 ## Pretrained v1.0.0 Checkpoint
 

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "primateface"
 version = "1.0.0"
 description = "A Machine Learning Resource for Automated Face Analysis in Human and Non-human Primates"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Felipe Parodi",    email = "fparodi@upenn.edu"},
     {name = "Jordan Matelsky", email = "jmatelsky@upenn.edu"},
@@ -20,7 +21,6 @@ keywords = ["computer vision", "face detection", "pose estimation", "primates", 
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
@@ -50,7 +50,6 @@ dependencies = [
 # GUI tools (permissively licensed; no AGPL dependencies)
 gui = [
     "gradio>=3.0.0",
-    "pyngrok>=5.0.0",
 ]
 
 # v1.0.0 RF-DETR-M detector (Apache-2.0)
@@ -58,18 +57,10 @@ rfdetr = [
     "rfdetr>=1.1.0",
 ]
 
-# MMDetection and MMPose models
-#  mmlab = [
-#     "mmcv>=2.0.0",
-#     "mmdet>=3.0.0",
-#     "mmpose>=1.0.0",
-#     "mmengine>=0.7.0",
-# ]
-
 # DINOv2 features (enhanced)
 dinov2 = [
-    "transformers==4.36.0",  # Compatible with PyTorch 2.1
-    "accelerate==0.25.0",    # Compatible with PyTorch 2.1
+    "transformers>=4.30.0",
+    "accelerate>=0.20.0",
     "umap-learn>=0.5.0",
     "plotly>=5.0.0",
     "polars>=0.16.0",
@@ -134,7 +125,6 @@ all = [
     "rfdetr>=1.1.0",
     # GUI tools
     "gradio>=3.0.0",
-    "pyngrok>=5.0.0",
     # DINOv2 and transformers
     "transformers>=4.30.0",
     "accelerate>=0.20.0",

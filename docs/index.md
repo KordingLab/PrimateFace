@@ -92,7 +92,7 @@ Instead of hand-coding frames in an ethogram spreadsheet or training a custom co
 
 - **Stuck on an error?** Check [Troubleshooting](troubleshooting.md) or open a [GitHub Issue](https://github.com/KordingLab/PrimateFace/issues).
 - **Want to share primate images or contribute code?** See [Contribute](contribute.md).
-- **Maintained by** the [Kording Lab](https://kordinglab.com/) and [Platt Lab](https://plattlabs.rocks/) at the University of Pennsylvania (`primateface@gmail.com`).
+- **Maintained by** the [Kording Lab](https://kordinglab.com/) and [Platt Lab](https://www.drmichaelplatt.com/) at the University of Pennsylvania (`primateface@gmail.com`).
 
 !!! note "Citing PrimateFace"
     If PrimateFace contributes to a publication, please cite **Parodi et al. (2025)** and review [Scope & Intended Use](getting-started/scope.md) for responsible reporting guidance. Full BibTeX and links to the [Hugging Face models](https://huggingface.co/fparodi/primateface-models), [Hugging Face dataset](https://huggingface.co/datasets/fparodi/PrimateFace), and [GitHub repository](https://github.com/KordingLab/PrimateFace) are on the [Paper & Citation](paper/index.md) page.

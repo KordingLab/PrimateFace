@@ -1,6 +1,6 @@
 # PrimateFace Tutorial Notebooks
 
-Local Jupyter notebooks for the applications described in the PrimateFace [paper](https://www.biorxiv.org/content/10.1101/2025.08.12.669927). Models are auto-downloaded from [HuggingFace](https://huggingface.co/fparodi/primateface-models) on first run.
+Local Jupyter notebooks for the applications in the PrimateFace [paper](https://www.biorxiv.org/content/10.1101/2025.08.12.669927). Models auto-download from [Hugging Face](https://huggingface.co/fparodi/primateface-models) on first run.
 
 | Notebook | Description |
 |----------|-------------|
@@ -12,16 +12,14 @@ Local Jupyter notebooks for the applications described in the PrimateFace [paper
 
 ## Prerequisites
 
-- Python 3.10+ environment with PyTorch and CUDA (see main [README](../../README.md))
-- `uv pip install -e ".[rfdetr]"` (for Apache-2.0 RF-DETR-M detection) and/or MMDetection + MMPose (`mim install mmdet==3.2.0 mmpose==1.3.2`)
-- `uv pip install huggingface-hub` (for model auto-download)
+- Python 3.10+ (`>=3.9`) with PyTorch and CUDA (see the root [README](../../README.md))
+- `uv pip install -e ".[rfdetr]"` for Apache-2.0 RF-DETR-M face detection; for local 68-point MMPose landmarks, follow the MMPose setup steps in [`demos/README.md`](../README.md)
 
-## Quick Start
+## Manual Model Download
 
 ```python
-# Models download automatically when you run a notebook.
-# To download manually:
-from notebook_utils import download_models_hf
 from pathlib import Path
-download_models_hf(Path("../"))  # saves to demos/
+from notebook_utils import download_models_hf
+
+download_models_hf(Path("../"))  # saves checkpoints to demos/
 ```
