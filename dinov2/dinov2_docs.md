@@ -592,6 +592,6 @@ When adding new functionality:
 ## See Also
 
 - [Main README](README.md) - Quick start guide
-- [API Documentation](../docs/api/dinov2.md) - API overview
+- [API Documentation](../docs/reference/api.md) - API overview
 - [Paper](https://arxiv.org/abs/2304.07193) - DINOv2 paper
 - [Original Repository](https://github.com/facebookresearch/dinov2) - Facebook Research

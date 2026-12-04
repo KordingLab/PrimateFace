@@ -2,7 +2,7 @@
 """Single-source generator for the PrimateFace project showcase page.
 
 Generates a clean, self-contained HTML page from ONE source of truth for:
-  1. Local Tailscale preview portal (--target preview -> revision/web_preview/index.html)
+  1. Local preview (--target preview)
   2. KordingLab/PrimateFace GitHub Pages (--target kordinglab -> site/index.html)
   3. pipeparodi.com/primateface/ Jekyll subpage (--target pipeparodi -> primateface/index.html)
 
@@ -23,7 +23,6 @@ HF_DEMO_BASE = "https://huggingface.co/fparodi/primateface-models/resolve/main/v
 
 LANDMARK_CSV_CANDIDATES = [
     REPO_ROOT / "docs/assets/ed_table2_unified_104.csv",
-    REPO_ROOT.parent / "revision/tables/ed_table2_unified_104.csv",
 ]
 
 DEMOS = [
@@ -1527,7 +1526,7 @@ def render_html(
   <footer>
     <div class="container footer-inner">
       <div>
-        Maintained by the <a href="https://kordinglab.com/">Kording Lab</a> &amp; <a href="https://plattlabs.rocks/">Platt Lab</a>, University of Pennsylvania.
+        Maintained by the <a href="https://kordinglab.com/">Kording Lab</a> &amp; <a href="https://www.drmichaelplatt.com/">Platt Lab</a>, University of Pennsylvania.
       </div>
       <div>
         <a href="https://kordinglab.com/PrimateFace/">kordinglab.com/PrimateFace</a>

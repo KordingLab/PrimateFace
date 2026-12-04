@@ -130,8 +130,7 @@ pytest --cov=primateface tests/
 ## Questions?
 
 - Email: primateface@gmail.com
-- GitHub Discussions: [Link](https://github.com/KordingLab/PrimateFace/discussions)
-- Issues: [Link](https://github.com/KordingLab/PrimateFace/issues)
+- Issues & Questions: [GitHub Issues](https://github.com/KordingLab/PrimateFace/issues)
 
 ## License
 
