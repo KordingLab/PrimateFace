@@ -1,160 +1,98 @@
-<div style="display: flex; align-items: center; margin-bottom: 20px;">
-  <img src="visuals/primateface_logo.png" alt="PrimateFace Logo" width="200" style="margin-right: 20px;"/>
-  <div>
-    <h1>PrimateFace</h1>
-    <h2>Cross-Species Primate Face Detection and Landmark Analysis</h2>
-  </div>
-</div>
+# PrimateFace
 
-PrimateFace is an open-source toolkit for automated facial analysis across primate species. It provides pretrained models, datasets, and tools for face detection, landmark localization, and behavioral analysis in humans and non-human primates.
+**Automated facial measurement across human and non-human primates.**
 
-![PrimateFace Overview](visuals/Figure2_PF.png)
+<p align="center">
+  <a href="https://kordinglab.com/PrimateFace/"><img src="https://img.shields.io/badge/Showcase-Video%20Demos-teal" alt="Showcase & Video Demos"></a>
+  <a href="https://www.biorxiv.org/content/10.1101/2025.08.12.669927"><img src="https://img.shields.io/badge/Preprint-bioRxiv-orange" alt="bioRxiv Preprint"></a>
+  <a href="https://huggingface.co/fparodi/primateface-models"><img src="https://img.shields.io/badge/Hugging%20Face-Models-yellow" alt="Hugging Face Models"></a>
+  <a href="https://huggingface.co/datasets/fparodi/PrimateFace"><img src="https://img.shields.io/badge/Hugging%20Face-Dataset-yellow" alt="Hugging Face Dataset"></a>
+  <a href="https://github.com/KordingLab/PrimateFace"><img src="https://img.shields.io/badge/GitHub-KordingLab%2FPrimateFace-black" alt="GitHub"></a>
+</p>
 
-## Quick Start
+> **Looking for interactive video demos and project overview?** Visit the [PrimateFace Showcase & Video Demos](https://kordinglab.com/PrimateFace/).
 
-```bash
-# 1. Create conda environment
-conda env create -f environment.yml
-conda activate primateface
+PrimateFace (`v1.0.0`) is an open-source dataset, model collection, and Python toolkit for measuring primate faces in photos and videos—built for primatologists, behavioral ecologists, neuroscientists, and machine-learning researchers.
 
-# 2. Install PyTorch for your system
-# Check your CUDA version: nvcc --version
-uv pip install torch==2.1.0 torchvision==0.16.0 --index-url https://download.pytorch.org/whl/cu118
+<p align="center">
+  <img src="visuals/Figure2_PF.png" alt="PrimateFace cross-species face detection and 68-point facial landmarks across primate clades" width="720"/>
+</p>
 
-# 3. Install optional modules
-uv pip install -e ".[dinov2,gui,dev]"
+## What PrimateFace does for your research
 
-# 4. Test with demo
-python demos/download_models.py
-python demos/primateface_demo.py process --input ateles_000003.jpeg \
-    --det-config mmdet_config.py --det-checkpoint mmdet_checkpoint.pth
-```
+Instead of hand-coding frames in an ethogram spreadsheet or training a custom computer-vision model from scratch, PrimateFace lets you measure primate faces automatically:
 
-## Getting Started
+- **Find primate faces** in photos and videos across lemurs, lorises, tarsiers, monkeys, apes, and humans—drawing a tight box around each face (excluding ears, whose shape varies drastically across species).
+- **Place 68 anatomical landmarks** along the jaw, eyebrows, nose, eyes, and lips—or convert them to the 48-point human–macaque overlap schema used in older facial-landmark studies.
+- **Quantify facial behavior directly**—mouth opening, eye opening, brow height, facial symmetry, image quality, and 3D head orientation (`yaw`, `pitch`, `roll`)—normalized by eye-to-eye distance so measurements stay comparable when an animal moves closer to or farther from the camera.
+- **Sort images by primate genus** across 69 genera and tag six observable facial attributes (visible teeth, mouth openness, head tilt, apparent age class, head turn, and partial occlusion).
+- **Export straight to the tools you already use**—open results as a CSV spreadsheet in Excel or R, or export to DeepLabCut, Lightning Pose, SLEAP, COCO JSON (standard computer-vision annotation format), or NWB (Neurodata Without Borders, a standard neuroscience file format).
 
-### Installation
-See our [detailed installation guide](installation/) or use the quick install above.
+!!! info "No deep-learning background or lab server required"
+    You can try PrimateFace on your own photos or short videos in a web browser using **free Google Colab**—no software installation and no local graphics card (GPU) needed.
 
-### First Steps
-1. Try the demos → [Quick inference guide](user-guide/core-workflows/demos.md)
-2. Explore notebooks → [Interactive tutorials](tutorials/index.md) 
-3. Choose your workflow → [Decision tree](getting-started/decision-tree/)
-4. Read the paper → [Scientific background](paper.md)
+    **Just analyzing your own primate photos or videos? You do NOT need to download the 240,241-image dataset.** PrimateFace automatically downloads only the compact pretrained models (41–137 MB) on first run.
 
-## Project Components
+## Get started
 
-### Dataset
-Comprehensive primate face dataset with annotations.
-- 68-point facial landmarks
-- 49-point simplified annotations
-- Bounding boxes and species labels
+=== "Google Colab (No Install, Free GPU)"
 
-### Models
-Pretrained models optimized for primates.
-- Face detection (MMDetection, Ultralytics)
-- Pose estimation (MMPose, DeepLabCut, SLEAP)
-- Species classification (VLMs)
-- Landmark converters
+    Open one of our interactive notebooks in Google Colab to test PrimateFace on a free cloud GPU (graphics processor) directly from your browser:
 
-## Documentation
+    - **New to PrimateFace?** Start with the **Quick Start** notebook to upload a primate photo, plot 68 landmarks, and download a CSV table of facial measurements.
+    - **Working with video or behavior?** Try the walkthroughs for lemur face-visibility time-stamping, macaque face recognition alignment, howler monkey vocal–motor coupling, and our multi-individual geometric interaction template.
 
-### 📚 [Getting Started](getting-started/)
-- [Installation Guide](installation/)
-- [Quickstart Tutorial](getting-started/quickstart/)
-- [Which Workflow to Use?](getting-started/decision-tree/)
+    [Open the Interactive Tutorials :octicons-arrow-right-16:](guides/tutorials.md){ .md-button .md-button--primary }
 
-### 🎓 [Tutorials](tutorials/index.md)
-Interactive notebooks demonstrating applications:
-- Lemur face visibility time-stamping
-- Macaque face recognition
-- Howler vocal-motor coupling
-- Gaze following analysis
+=== "Local Python (3 Lines of Code)"
 
-### 📖 [User Guide](user-guide/index.md)
+    Once installed ([Installation Guide](getting-started/installation.md)), analyzing an image takes three lines of Python. Required pretrained weights download automatically on first run:
 
-#### [Core Workflows](user-guide/core-workflows/index.md)
-- **[Demos](user-guide/core-workflows/demos.md)** - Complete inference pipeline
-- **[DINOv2](user-guide/core-workflows/dinov2.md)** - Feature extraction & visualization
-- **[GUI](user-guide/core-workflows/gui.md)** - Interactive annotation workflow
-- **[Landmark Converter](user-guide/core-workflows/landmark-converter.md)** - Format conversion
+    ```python
+    import primateface
 
-#### [Framework Integration](user-guide/framework-integration/index.md)
-- **[MMPose/MMDetection](user-guide/framework-integration/mmpose-mmdetection.md)** - Primary framework
-- **[DeepLabCut](user-guide/framework-integration/deeplabcut.md)** - Behavioral analysis  
-- **[SLEAP](user-guide/framework-integration/sleap.md)** - Multi-animal tracking
-- **[Ultralytics](user-guide/framework-integration/ultralytics.md)** - Real-time detection
+    pf = primateface.PrimateFace()
+    faces = pf.analyze("demos/ateles_000003.jpeg")
+    print(faces[0], faces[0].head_pose)
+    ```
 
-#### [Utilities](user-guide/utilities/index.md)
-- **[Evaluation](user-guide/utilities/evaluation.md)** - Model comparison & metrics
-- **[Data Processing](user-guide/utilities/data-processing.md)** - Format converters
-- **[Visualization](user-guide/utilities/visualization.md)** - Plotting & analysis
+    Expected output:
 
-#### [Concepts](user-guide/concepts.md)
-- Facial landmarks (68-point vs 48-point)
-- DINOv2 features explained
-- Evaluation metrics
+    ```text
+    Face(score=0.96, bbox=[142, 68, 418, 355], landmarks=68) (4.8, -2.3, 1.1)
+    ```
 
-### 🔧 [API Reference](api/index.md)
-- **Core APIs**: [Detection](api/detection.md), [Pose](api/pose.md), [Annotation](api/annotation.md)
-- **Feature APIs**: [DINOv2](api/dinov2.md), [Converter](api/converter.md), [Evaluation](api/evaluation.md)
+    [Read the Step-by-Step Quickstart :octicons-arrow-right-16:](getting-started/quickstart.md){ .md-button .md-button--primary }
 
-### 📊 [Data & Models](data-models/index.md)
-- Pretrained model downloads
-- Dataset specifications
-- COCO format guide
+## At a glance (`v1.0.0`)
 
-### 🛠️ [Troubleshooting](troubleshooting.md)
-- Common issues and solutions
-- Performance optimization
+| Component | What is included in `v1.0.0` | Plain-language summary |
+| :--- | :--- | :--- |
+| **Curated dataset** | **240,241** real images · **291,231** verified faces · **69** genera across all **6** primate superfamilies | Covers strepsirrhines, tarsiers, New World monkeys, Old World monkeys, apes, and humans (plus 36,360 training-only synthetic faces). |
+| **Permissive models** | **9** released checkpoints — permissively licensed (MIT / Apache-2.0 / BSD-3-Clause — safe for academic and commercial projects; zero AGPL) | Free to use in academic and commercial labs without restrictive copyleft licensing. |
+| **Detection & landmarks** | `RF-DETR-M` detector (AP@0.50 = **0.961**); `ViTPose-L` (**0.58%** median NME), `RTMPose-M`, `HRNetV2-W18` | AP@0.50 measures how reliably faces are found (1.0 is perfect); 0.58% NME (normalized mean error) is ~1 pixel of landmark error on a 200-pixel face. |
+| **4 pose ecosystems** | **MMPose**, **DeepLabCut 3.0.2**, **Lightning Pose 2.0**, and **SLEAP-NN** | Pretrained 68-point weights and file converters so you can stay inside your lab's existing tracking toolkit. |
 
-### 🤝 [Contributing](contribute.md)
-- Submit your primate images
-- Contribute to the dataset
+## Where to go next
 
-## Community
+| If you want to… | Go to |
+| :--- | :--- |
+| Install PrimateFace on your laptop, workstation, or cluster | [Installation Guide](getting-started/installation.md) |
+| Run your first photo, visualize landmarks, and export a CSV | [Quickstart Tutorial](getting-started/quickstart.md) |
+| Check what PrimateFace is—and is *not*—validated to measure | [Scope & Intended Use](getting-started/scope.md) |
+| Pick the best detector and landmark model for your hardware | [Pretrained Models](guides/models.md) |
+| Run 69-genus classification or facial-attribute tagging | [Genus & Attributes](guides/genus-and-attributes.md) |
+| Convert between 68-point and 48-point landmark schemas | [Landmark Conversion](guides/landmark-conversion.md) |
+| Compute kinematics, head pose, symmetry, or export to DLC / SLEAP / NWB | [Analysis & Data Export](guides/analysis-and-io.md) |
+| Use PrimateFace weights in DeepLabCut, Lightning Pose, or SLEAP | [Framework Integration](guides/frameworks.md) |
+| Label your own species faster with the GUI or DINOv2 frame selector | [Annotation & Frame Selection](guides/annotation-and-selection.md) |
+| Explore dataset access, benchmarks, API docs, or reproducibility | [Dataset](reference/dataset.md) · [Evaluation](reference/evaluation.md) · [API](reference/api.md) · [Reproducibility](paper/reproducibility.md) |
 
-### Get Help
-- GitHub Issues: [Report bugs](https://github.com/KordingLab/PrimateFace/issues)
-- Discussions: [Ask questions](https://github.com/KordingLab/PrimateFace/discussions)
+## Community, support & citation
 
-For pressing questions or collaborations, reach out via:
+- **Stuck on an error?** Check [Troubleshooting](troubleshooting.md) or open a [GitHub Issue](https://github.com/KordingLab/PrimateFace/issues).
+- **Want to share primate images or contribute code?** See [Contribute](contribute.md).
+- **Maintained by** the [Kording Lab](https://kordinglab.com/) and [Platt Lab](https://plattlabs.rocks/) at the University of Pennsylvania (`primateface@gmail.com`).
 
-- **PrimateFace Email**: [primateface@gmail.com](mailto:primateface@gmail.com)
-
-- **Felipe Parodi Email**: [fparodi@upenn.edu](mailto:fparodi@upenn.edu)
-
-### Resources
-- [Scientific Paper](paper.md)
-- [Model Zoo](models.md)
-- [Dataset Access](data.md)
-
-## Citation
-
-If you use PrimateFace in your research, please cite:
-
-[Parodi et al., 2025](https://www.biorxiv.org/content/10.1101/2025.08.12.669927)
-
-```bibtex
-@article{parodi2025primateface,
-  title={PrimateFace: A Machine Learning Resource for Automated Face Analysis in Human and Non-human Primates},
-  author={Parodi, Felipe and Matelsky, Jordan and Lamacchia, Alessandro and Segado, Melanie and Jiang, Yaoguang and Regla-Vargas, Alejandra and Sofi, Liala and Kimock, Clare and Waller, Bridget M and Platt, Michael and Kording, Konrad P},
-  journal={bioRxiv},
-  pages={2025--08},
-  year={2025},
-  publisher={Cold Spring Harbor Laboratory}
-}
-```
-
-## License
-
-This project is released under the MIT License for research purposes.
-
----
-
-<div align="center">
-  <a href="https://github.com/KordingLab/PrimateFace">GitHub</a> •
-  <a href="https://primateface.studio">Website</a> •
-  <a href="paper.md">Paper</a> •
-  <a href="data.md">Dataset</a> •
-  <a href="models.md">Models</a>
-</div>
+!!! note "Citing PrimateFace"
+    If PrimateFace contributes to a publication, please cite **Parodi et al. (2025)** and review [Scope & Intended Use](getting-started/scope.md) for responsible reporting guidance. Full BibTeX and links to the [Hugging Face models](https://huggingface.co/fparodi/primateface-models), [Hugging Face dataset](https://huggingface.co/datasets/fparodi/PrimateFace), and [GitHub repository](https://github.com/KordingLab/PrimateFace) are on the [Paper & Citation](paper/index.md) page.

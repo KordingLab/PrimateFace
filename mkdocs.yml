@@ -1,7 +1,7 @@
-site_name: PrimateFace Documentation
-site_url: https://docs.primateface.studio
-site_description: A Machine Learning Resource for Automated Primate Face Analysis
-site_author: Kording Lab
+site_name: PrimateFace
+site_url: https://kordinglab.com/PrimateFace/docs/
+site_description: An open machine learning resource for automated cross-species primate face analysis
+site_author: Kording Lab & Platt Lab
 
 repo_name: KordingLab/PrimateFace
 repo_url: https://github.com/KordingLab/PrimateFace
@@ -13,7 +13,6 @@ theme:
   features:
     - navigation.tabs
     - navigation.sections
-    - navigation.expand
     - navigation.top
     - navigation.footer
     - navigation.instant
@@ -50,48 +49,26 @@ theme:
 nav:
   - Home: index.md
   - Getting Started:
-    - Overview: getting-started/index.md
-    - Installation: installation/index.md
+    - Installation: getting-started/installation.md
     - Quick Start: getting-started/quickstart.md
-    - Decision Tree: getting-started/decision-tree.md
-  - Tutorials:
-    - Overview: tutorials/index.md
-  - User Guide:
-    - Core Workflows:
-      - Overview: user-guide/core-workflows/index.md
-      - Demos: user-guide/core-workflows/demos.md
-      - DINOv2: user-guide/core-workflows/dinov2.md
-      - GUI: user-guide/core-workflows/gui.md
-      - Landmark Converter: user-guide/core-workflows/landmark-converter.md
-    - Framework Integration:
-      - Overview: user-guide/framework-integration/index.md
-      - MMDetection/MMPose: user-guide/framework-integration/mmpose-mmdetection.md
-      - DeepLabCut: user-guide/framework-integration/deeplabcut.md
-      - SLEAP: user-guide/framework-integration/sleap.md
-      - YOLO: user-guide/framework-integration/ultralytics.md
-    - Utilities:
-      - Overview: user-guide/utilities/index.md
-      - Evaluation: user-guide/utilities/evaluation.md
-      - Data Processing: user-guide/utilities/data-processing.md
-      - Visualization: user-guide/utilities/visualization.md
-    - Concepts: user-guide/concepts.md
-  - API Reference:
-    - Overview: api/index.md
-    - Detection: api/detection.md
-    - Pose Estimation: api/pose.md
-    - Annotation: api/annotation.md
-    - DINOv2: api/dinov2.md
-    - Converter: api/converter.md
-    - Evaluation: api/evaluation.md
-    - Demos: api/demos.md
-    - GUI: api/gui.md
-  - Data & Models:
-    - Overview: data-models/index.md
-    - Dataset: data.md
-    - Models: models.md
-    - Paper: paper.md
-  - Troubleshooting: troubleshooting.md
-  - Contributing: contribute.md
+    - Scope & Limitations: getting-started/scope.md
+  - Guides:
+    - Models & Selection: guides/models.md
+    - Genus & Facial Attributes: guides/genus-and-attributes.md
+    - Landmarks & 68↔48 Conversion: guides/landmark-conversion.md
+    - Facial Analysis & Export: guides/analysis-and-io.md
+    - Pose Frameworks (MMPose, DLC, LP, SLEAP): guides/frameworks.md
+    - Pseudo-Labeling & DINOv2 Selection: guides/annotation-and-selection.md
+    - Interactive Tutorials: guides/tutorials.md
+  - Reference:
+    - Python API & CLI: reference/api.md
+    - Dataset & Hydration: reference/dataset.md
+    - Evaluation & Benchmarks: reference/evaluation.md
+  - Paper & Help:
+    - Paper & Citation: paper/index.md
+    - Reproducibility Map: paper/reproducibility.md
+    - Troubleshooting: troubleshooting.md
+    - Contribute: contribute.md
 
 plugins:
   - search:
@@ -129,8 +106,6 @@ markdown_extensions:
       toc_depth: 3
   - tables
   - footnotes
-  - pymdownx.arithmatex:
-      generic: true
   - pymdownx.betterem
   - pymdownx.caret
   - pymdownx.mark
@@ -146,15 +121,5 @@ extra:
       link: mailto:primateface@gmail.com
     - icon: fontawesome/brands/twitter
       link: https://twitter.com/KordingLab
-  analytics:
-    provider: google
-    property: G-XXXXXXXXXX  # Add your Google Analytics ID here
-  version:
-    provider: mike
 
-extra_javascript:
-  - javascripts/mathjax.js
-  - https://polyfill.io/v3/polyfill.min.js?features=es6
-  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
-
-copyright: Copyright &copy; 2024 Kording Lab & Platt Lab - University of Pennsylvania
+copyright: Copyright &copy; 2026 Kording Lab & Platt Lab - University of Pennsylvania
