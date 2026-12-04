@@ -320,25 +320,41 @@ def plot_results(results: Dict[str, Dict[str, Dict[str, float]]], output_dir: st
 
 def main() -> None:
     """Main execution pipeline."""
-    Path(OUTPUT_DIR).mkdir(exist_ok=True)
-    genus_map, coco_data, gt_annos_map, superfamilies = load_data(LABEL_CSV, COCO_JSON)
-    
-    # Generate color map for plotting
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Evaluate detection and pose models per primate genus")
+    parser.add_argument("--label-csv", default=LABEL_CSV, help="CSV mapping Genus to Superfamily")
+    parser.add_argument("--coco-json", default=COCO_JSON, help="COCO annotations JSON")
+    parser.add_argument("--images-dir", default=IMAGES_DIR, help="Directory containing evaluation images")
+    parser.add_argument("--output-dir", default=OUTPUT_DIR, help="Output directory for JSON and plots")
+    parser.add_argument("--det-config", default=DET_CONFIG, help="Detection model config")
+    parser.add_argument("--det-checkpoint", default=DET_CHECKPOINT, help="Detection model checkpoint")
+    parser.add_argument("--pose-config", default=POSE_CONFIG, help="Pose model config")
+    parser.add_argument("--pose-checkpoint", default=POSE_CHECKPOINT, help="Pose model checkpoint")
+    parser.add_argument("--device", default=DEVICE, help="Torch device")
+    args = parser.parse_args()
+
+    out_dir = Path(args.output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    genus_map, coco_data, gt_annos_map, superfamilies = load_data(args.label_csv, args.coco_json)
+
     cmap = plt.get_cmap('tab20')
     colors = cmap(np.linspace(0, 1, len(superfamilies)))
     superfamily_colors = {sf.lower(): color for sf, color in zip(superfamilies, colors)}
     superfamily_colors["unknown"] = DEFAULT_COLOR
 
-    grouped_images = filter_and_group_images(coco_data, genus_map, IMAGES_DIR)
-    detector, pose_estimator = initialize_models(DET_CONFIG, DET_CHECKPOINT, POSE_CONFIG, POSE_CHECKPOINT, DEVICE)
+    grouped_images = filter_and_group_images(coco_data, genus_map, args.images_dir)
+    detector, pose_estimator = initialize_models(
+        args.det_config, args.det_checkpoint, args.pose_config, args.pose_checkpoint, args.device
+    )
     results = run_evaluation(grouped_images, coco_data, gt_annos_map, detector, pose_estimator)
 
-    results_path = Path(OUTPUT_DIR) / "evaluation_results.json"
+    results_path = out_dir / "evaluation_results.json"
     with open(results_path, "w") as f:
         json.dump(results, f, indent=4)
     print(f"\nSaved detailed results to {results_path}")
 
-    plot_results(results, OUTPUT_DIR, superfamily_colors)
+    plot_results(results, str(out_dir), superfamily_colors)
     print("\nEvaluation complete.")
 
 

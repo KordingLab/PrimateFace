@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: CPU Unit Tests (Python 3.11)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+
+      - name: Install lightweight CPU test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install \
+            "numpy==1.26.4" \
+            "opencv-python-headless>=4.5.0" \
+            "pillow>=10.0.0" \
+            "scipy>=1.5.0" \
+            "pandas>=1.1.0" \
+            "huggingface-hub>=0.20.0" \
+            "pytest>=7.0.0"
+          python -m pip install --no-deps -e .
+
+      - name: Run CPU test suite
+        run: pytest tests/ -v

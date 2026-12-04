@@ -4,7 +4,7 @@ Quick-start demos for primate face detection, pose estimation, and analysis.
 
 ## Framework Requirements
 
-**IMPORTANT**: These demos require **MMDetection and MMPose** frameworks. Other frameworks (YOLO, etc.) are not yet supported.
+**IMPORTANT**: These CLI demos use **MMDetection and MMPose** frameworks. For Apache-2.0 **RF-DETR-M** face detection, use the `primateface` Python API or GUI (`framework="rfdetr"`).
 
 ![Demos](../docs/visuals/demos.png)
 
@@ -13,7 +13,7 @@ Quick-start demos for primate face detection, pose estimation, and analysis.
 ### 1. Install Dependencies
 
 ```bash
-# After activating primateface conda environment and installing torch:
+# After activating your uv virtual environment and installing torch:
 uv pip install -U openmim "numpy<2.0"
 
 # Install MMDetection/MMPose (SSL cert. workaround included)
@@ -122,9 +122,9 @@ results = processor.process_video("video.mp4", output_dir="results/")
 
 ## Documentation
 
-- **[Technical Reference](demo_docs.md)** - Detailed API documentation, parameters, and advanced usage
+- **[Python API & CLI Reference](../docs/reference/api.md)** - Complete API documentation and CLI flags
 - **[Interactive Tutorials](notebooks/)** - Jupyter notebooks with examples
-- **[Main Documentation](https://docs.primateface.studio)** - Complete PrimateFace documentation
+- **[Main Documentation](https://kordinglab.com/PrimateFace/docs/)** - Complete PrimateFace documentation
 
 ## Troubleshooting
 
@@ -158,14 +158,12 @@ demos/
 ├── download_models.py       # Model download from HuggingFace
 ├── classify_genus.py        # Species classification via VLM
 ├── test_demos.py            # Unit tests
-└── notebooks/               # 7 interactive tutorial notebooks
+└── notebooks/               # 5 interactive tutorial notebooks
     ├── quickstart.ipynb
     ├── lemur_video_timestamping.ipynb
     ├── macaque_face_recognition.ipynb
     ├── howler_vocal_motor_coupling.ipynb
-    ├── infant_gaze_following.ipynb
-    ├── landmark_demographics.ipynb
-    └── facial_action_discovery.ipynb
+    └── dyadic_facial_interaction.ipynb
 ```
 
 **Note:** Core modules (processor, model registry, constants, viz, smoothing) have moved

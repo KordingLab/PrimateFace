@@ -26,25 +26,28 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: teal
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: teal
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
   font:
     text: Inter
-    code: Roboto Mono
+    code: JetBrains Mono
   favicon: visuals/Figure2_PF.png
   logo: visuals/primateface_logo.png
   icon:
     repo: fontawesome/brands/github
+
+extra_css:
+  - stylesheets/apple.css
 
 nav:
   - Home: index.md

@@ -55,7 +55,7 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--version",
         action="version",
-        version="%(prog)s 0.1.0"
+        version="%(prog)s 1.0.0"
     )
     
     subparsers = parser.add_subparsers(
@@ -115,9 +115,9 @@ def add_generate_args(parser: argparse.ArgumentParser) -> None:
     
     parser.add_argument(
         "--framework",
-        default="mmdet",
-        choices=["mmdet", "ultralytics"],
-        help="Detection framework"
+        default="rfdetr",
+        choices=["rfdetr", "mmdet"],
+        help="Detection framework (default: rfdetr, Apache-2.0)"
     )
     
     parser.add_argument(
@@ -148,7 +148,7 @@ def add_generate_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--pose-framework",
         default="mmpose",
-        choices=["mmpose", "ultralytics"],
+        choices=["mmpose"],
         help="Pose framework"
     )
     
@@ -311,9 +311,9 @@ def add_detect_args(parser: argparse.ArgumentParser) -> None:
     
     parser.add_argument(
         "--framework",
-        default="mmdet",
-        choices=["mmdet", "ultralytics"],
-        help="Detection framework"
+        default="rfdetr",
+        choices=["rfdetr", "mmdet"],
+        help="Detection framework (default: rfdetr, Apache-2.0)"
     )
     
     parser.add_argument(
@@ -370,7 +370,7 @@ def add_pose_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--framework",
         default="mmpose",
-        choices=["mmpose", "ultralytics"],
+        choices=["mmpose"],
         help="Pose framework"
     )
     

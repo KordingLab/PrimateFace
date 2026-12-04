@@ -1,8 +1,8 @@
 """Unified pose estimation module supporting multiple frameworks.
 
 This module provides consolidated pose estimation with support for
-MMPose, Ultralytics, and future frameworks. Includes SAM masking
-and flexible keypoint/skeleton handling.
+MMPose and future frameworks. Includes SAM masking and flexible
+keypoint/skeleton handling.
 """
 
 import yaml
@@ -76,7 +76,6 @@ class PoseEstimator:
             config_path=config_path,
             checkpoint_path=checkpoint_path,
             device=device,
-            task="pose" if self.framework == FrameworkType.ULTRALYTICS else None
         )
         
         self._setup_keypoint_info(coco_metadata)
@@ -116,10 +115,6 @@ class PoseEstimator:
             if self.framework == FrameworkType.MMPOSE:
                 self.keypoint_names = self.metadata.get("keypoint_names", [])
                 self.skeleton_links = self.metadata.get("skeleton_links", [])
-            elif self.framework == FrameworkType.ULTRALYTICS:
-                num_kpts = self.metadata.get("num_keypoints", 17)
-                self.keypoint_names = [f"kpt_{i}" for i in range(num_kpts)]
-                self.skeleton_links = []
         else:
             self.keypoint_names = []
             self.skeleton_links = []
@@ -149,10 +144,6 @@ class PoseEstimator:
         
         if self.framework == FrameworkType.MMPOSE:
             return self._estimate_mmpose(
-                frame, bboxes, return_named, composite_mask, mask_kpt_thr
-            )
-        elif self.framework == FrameworkType.ULTRALYTICS:
-            return self._estimate_ultralytics(
                 frame, bboxes, return_named, composite_mask, mask_kpt_thr
             )
         else:
@@ -193,61 +184,6 @@ class PoseEstimator:
             
             ann = {
                 "bbox": bboxes[i],
-                "keypoints": kpts_with_scores.flatten().tolist(),
-                "num_keypoints": int(valid_kpts)
-            }
-            
-            if return_named and self.keypoint_names:
-                ann["keypoints_named"] = self._create_named_keypoints(kpts_with_scores)
-            
-            annotations.append(ann)
-        
-        return annotations
-    
-    def _estimate_ultralytics(
-        self,
-        frame: np.ndarray,
-        bboxes: List[List[float]],
-        return_named: bool,
-        composite_mask: Optional[np.ndarray],
-        mask_kpt_thr: float
-    ) -> List[Dict[str, Any]]:
-        """Estimate poses using Ultralytics YOLO."""
-        results = self.model(frame)
-        
-        if not results or not hasattr(results[0], 'keypoints'):
-            return []
-        
-        keypoints = results[0].keypoints
-        if keypoints is None:
-            return []
-        
-        kpts_xy = keypoints.xy.cpu().numpy()
-        kpts_conf = keypoints.conf.cpu().numpy()
-        
-        annotations = []
-        for i, bbox in enumerate(bboxes):
-            if i >= len(kpts_xy):
-                break
-            
-            kpts = kpts_xy[i]
-            scores = kpts_conf[i]
-            
-            kpts_with_scores = np.concatenate([
-                kpts,
-                scores.reshape(-1, 1)
-            ], axis=1)
-            
-            kpts_with_scores = self._process_keypoints(
-                kpts[:, :2], scores, composite_mask, mask_kpt_thr
-            )
-            
-            valid_kpts = (kpts_with_scores[:, 2] > 0).sum()
-            if valid_kpts < self.min_keypoints:
-                continue
-            
-            ann = {
-                "bbox": bbox,
                 "keypoints": kpts_with_scores.flatten().tolist(),
                 "num_keypoints": int(valid_kpts)
             }

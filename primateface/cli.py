@@ -20,8 +20,10 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
 
     pf = PrimateFace(
         device=args.device,
+        det_model=args.det_model,
         pose_model=args.pose_model,
         det_threshold=args.det_threshold,
+        model_dir=args.model_dir,
     )
 
     input_path = Path(args.input)
@@ -71,11 +73,11 @@ def _cmd_models(args: argparse.Namespace) -> int:
     from ._model_registry import MODEL_ENTRIES, HF_REPO_URL
 
     print(f"Models hosted at: {HF_REPO_URL}\n")
-    print(f"{'Task':<12} {'Variant':<10} {'Type':<12} {'Description'}")
-    print("-" * 70)
+    print(f"{'Task':<15} {'Variant':<16} {'Type':<12} {'Description'}")
+    print("-" * 80)
     for entry in MODEL_ENTRIES:
         print(
-            f"{entry.task:<12} {entry.variant:<10} {entry.file_type:<12} "
+            f"{entry.task:<15} {entry.variant:<16} {entry.file_type:<12} "
             f"{entry.description}"
         )
     return 0
@@ -98,9 +100,18 @@ def main(argv: list[str] | None = None) -> int:
         "--output", "-o", help="Output path for visualization (file or directory)"
     )
     p_analyze.add_argument(
+        "--det-model", default="rfdetr",
+        choices=["rfdetr", "cascade_rcnn"],
+        help="Detection model backend (default: rfdetr)",
+    )
+    p_analyze.add_argument(
         "--pose-model", default="hrnet",
-        choices=["hrnet", "vitpose"],
+        choices=["hrnet", "rtmpose", "vitpose"],
         help="Pose model backend (default: hrnet)",
+    )
+    p_analyze.add_argument(
+        "--model-dir", default=None,
+        help="Local directory containing model weights (optional; skips HF download)",
     )
     p_analyze.add_argument(
         "--device", default=None, help="Device (e.g. cuda:0, cpu)"

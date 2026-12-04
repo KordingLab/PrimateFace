@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 
 from .face import Face
-from ._model_manager import ModelManager, POSE_MODEL_VARIANTS
+from ._model_manager import DET_MODEL_VARIANTS, ModelManager, POSE_MODEL_VARIANTS
 from ._embedding import EMBEDDING_BACKENDS
 
 InputType = Union[str, Path, np.ndarray]
@@ -36,7 +36,11 @@ class PrimateFace:
         device: PyTorch device string. Defaults to ``"cuda:0"`` if
             available, else ``"cpu"``.
         pose_model: Pose estimation backend. ``"hrnet"`` (default,
-            38 MB) or ``"vitpose"`` (1.2 GB, more accurate).
+            41 MB), ``"rtmpose"`` (62 MB, fastest), or ``"vitpose"``
+            (1.23 GB, highest accuracy).
+        det_model: Face detection backend. ``"rfdetr"`` (default,
+            RF-DETR-M v1.0.0, Apache-2.0, 137 MB) or ``"cascade_rcnn"``
+            (legacy v0.1.0 MMDetection comparator).
         embedding_model: Face embedding backend for re-identification.
             ``None`` (default, no embedding), ``"arcface"`` (512-d,
             requires insightface), or ``"megadescriptor"`` (1536-d,
@@ -51,6 +55,7 @@ class PrimateFace:
         self,
         device: Optional[str] = None,
         pose_model: str = "hrnet",
+        det_model: str = "rfdetr",
         embedding_model: Optional[str] = None,
         det_threshold: float = 0.5,
         nms_threshold: float = 0.3,
@@ -61,12 +66,18 @@ class PrimateFace:
         if device is None:
             device = "cuda:0" if torch.cuda.is_available() else "cpu"
         self.device = device
+        self.det_model = det_model
         self.pose_model = pose_model
         self.embedding_model = embedding_model
         self.det_threshold = det_threshold
         self.nms_threshold = nms_threshold
 
-        # Validate pose_model
+        # Validate det_model & pose_model
+        if det_model not in DET_MODEL_VARIANTS:
+            raise ValueError(
+                f"Unknown det_model={det_model!r}. "
+                f"Choose from: {list(DET_MODEL_VARIANTS.keys())}"
+            )
         if pose_model not in POSE_MODEL_VARIANTS:
             raise ValueError(
                 f"Unknown pose_model={pose_model!r}. "
@@ -84,15 +95,16 @@ class PrimateFace:
             _, self._embedding_fn = EMBEDDING_BACKENDS[embedding_model](device)
 
         # Resolve model paths (downloads from HF if needed)
+        det_variant = DET_MODEL_VARIANTS[det_model]
         pose_variant = POSE_MODEL_VARIANTS[pose_model]
-        mgr = ModelManager(model_dir=model_dir, pose_variant=pose_variant)
+        mgr = ModelManager(model_dir=model_dir, pose_variant=pose_variant, det_variant=det_variant)
         det_cfg, det_ckpt, pose_cfg, pose_ckpt = mgr.ensure_models()
 
         # Initialize the underlying processor
         from ._processor import PrimateFaceProcessor
 
         self._processor = PrimateFaceProcessor(
-            det_config=str(det_cfg),
+            det_config=str(det_cfg) if det_cfg is not None else None,
             det_checkpoint=str(det_ckpt),
             pose_config=str(pose_cfg),
             pose_checkpoint=str(pose_ckpt),

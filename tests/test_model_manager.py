@@ -9,10 +9,10 @@ from primateface._model_manager import ModelManager
 class TestModelManager:
     """Test model download and path resolution."""
 
+    @patch("primateface._model_manager.verify_sha256")
     @patch("primateface._model_manager.hf_hub_download")
-    def test_ensure_models_calls_hf_download(self, mock_download, tmp_path):
-        """ensure_models should call hf_hub_download for each model file."""
-        # Make mock return a fake path
+    def test_ensure_models_calls_hf_download(self, mock_download, mock_verify, tmp_path):
+        """ensure_models should call hf_hub_download for RF-DETR-M + HRNetV2-W18 checkpoints (2 files; pose config is bundled)."""
         fake_path = tmp_path / "fake_model.pth"
         fake_path.touch()
         mock_download.return_value = str(fake_path)
@@ -20,16 +20,17 @@ class TestModelManager:
         mgr = ModelManager()
         det_cfg, det_ckpt, pose_cfg, pose_ckpt = mgr.ensure_models()
 
-        # Should be called 4 times (2 detection + 2 pose)
-        assert mock_download.call_count == 4
+        assert det_cfg is None
+        assert pose_cfg.exists()
+        assert mock_download.call_count == 2
 
-        # Check that repo_id is correct
         for call in mock_download.call_args_list:
             assert call.kwargs["repo_id"] == "fparodi/primateface-models"
             assert call.kwargs["library_name"] == "primateface"
 
+    @patch("primateface._model_manager.verify_sha256")
     @patch("primateface._model_manager.hf_hub_download")
-    def test_ensure_models_returns_4_paths(self, mock_download, tmp_path):
+    def test_ensure_models_returns_4_paths(self, mock_download, mock_verify, tmp_path):
         fake_path = tmp_path / "fake.pth"
         fake_path.touch()
         mock_download.return_value = str(fake_path)
@@ -37,26 +38,28 @@ class TestModelManager:
         mgr = ModelManager()
         result = mgr.ensure_models()
         assert len(result) == 4
-        assert all(isinstance(p, Path) for p in result)
+        assert result[0] is None  # RF-DETR-M has no separate config file
+        assert all(isinstance(p, Path) for p in result[1:])
 
+    @patch("primateface._model_manager.verify_sha256")
     @patch("primateface._model_manager.hf_hub_download")
-    def test_skips_download_when_files_exist(self, mock_download, tmp_path):
-        """If model_dir has all files, should skip downloads."""
-        # Create all expected local files
+    def test_skips_download_when_files_exist(self, mock_download, mock_verify, tmp_path):
+        """If model_dir has all default v1.0.0 files, should skip downloads."""
         for name in [
-            "mmdet_config.py", "mmdet_checkpoint.pth",
-            "mmpose_config.py", "mmpose_checkpoint.pth",
+            "primateface_rfdetr_m_v1.0.0.pth",
+            "hrnetv2_w18_dark_68kpt_v1.0.0_config.py",
+            "primateface_hrnet_w18_v1.0.0.pth",
         ]:
             (tmp_path / name).touch()
 
         mgr = ModelManager(model_dir=tmp_path)
         mgr.ensure_models()
 
-        # Should not call hf_hub_download at all
         mock_download.assert_not_called()
 
+    @patch("primateface._model_manager.verify_sha256")
     @patch("primateface._model_manager.hf_hub_download")
-    def test_creates_model_dir_if_missing(self, mock_download, tmp_path):
+    def test_creates_model_dir_if_missing(self, mock_download, mock_verify, tmp_path):
         fake_path = tmp_path / "fake.pth"
         fake_path.touch()
         mock_download.return_value = str(fake_path)

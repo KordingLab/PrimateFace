@@ -13,7 +13,7 @@ from collections import deque
 from typing import Deque, Dict, List, Optional, Tuple
 
 import numpy as np
-from scipy.signal import medfilt, savgol_filter
+from scipy.signal import savgol_filter
 
 class MedianSavgolSmoother:
     """Applies Median filtering followed by Savitzky-Golay filtering to keypoint time series.
@@ -33,7 +33,7 @@ class MedianSavgolSmoother:
         self,
         median_window: int = 5,
         savgol_window: int = 7,
-        savgol_order: int = 3
+        savgol_order: int = 1
     ) -> None:
         """Initialize the smoother with filtering parameters.
 
@@ -80,19 +80,26 @@ class MedianSavgolSmoother:
             Savitzky-Golay filter is only applied if the time series
             is long enough (>= savgol_window).
         """
-        # Handle NaNs: Apply filters only to valid segments if necessary,
-        # but for simplicity, let's rely on the filters' default handling or
-        # simply return NaNs if the input contains too many.
-        # A more robust approach might involve interpolation first.
-        if np.all(np.isnan(time_series)):
-            return time_series # All NaNs, nothing to filter
+        # NaN handling (2026-11 fix): low-confidence samples are NaN. Fill them by linear interpolation over the valid
+        # samples in the window (held constant beyond the first/last valid one) so that savgol_filter never sees NaN
+        # (SciPy >= 1.11 raises "array must not contain infs or NaNs" in mode='interp').
+        valid = ~np.isnan(time_series)
+        if not valid.any():
+            return time_series  # All NaNs, nothing to filter
+        series = np.asarray(time_series, dtype=np.float64)
+        if not valid.all():
+            idx = np.arange(len(series))
+            series = np.interp(idx, idx[valid], series[valid])
 
-        # Median Filter (scipy handles ends)
-        filtered = medfilt(time_series, kernel_size=self.median_window)
+        # Median filter with EDGE padding. scipy.signal.medfilt zero-pads, which biases the last samples (the ones we
+        # return for the current frame) toward 0 and made the causal output lag a moving face by ~2 frames.
+        h = self.median_window // 2
+        padded = np.pad(series, h, mode='edge')
+        filtered = np.median(np.lib.stride_tricks.sliding_window_view(padded, self.median_window), axis=-1)
 
         # Savitzky-Golay Filter (applied to median filter output)
         # Requires window_length <= len(time_series)
-        if len(time_series) >= self.savgol_window:
+        if len(series) >= self.savgol_window:
             filtered = savgol_filter(filtered,
                                     window_length=self.savgol_window,
                                     polyorder=self.savgol_order,
@@ -153,11 +160,11 @@ class MedianSavgolSmoother:
             self.reset_history(instance_id)
             return keypoints
 
-        keypoints_history = np.stack(hist_kps, axis=0)      # (Time, NumKps, Dims)
+        keypoints_history = np.stack(hist_kps, axis=0).astype(np.float64)  # (Time, NumKps, Dims); float so NaN fits
         scores_history = np.stack(hist_scores, axis=0)      # (Time, NumKps)
 
         # --- Apply filters per keypoint coordinate ---
-        smoothed_keypoints_current = np.copy(keypoints)
+        smoothed_keypoints_current = np.asarray(keypoints, dtype=np.float64).copy()
 
         for k in range(num_kps):
             # Extract time series for this keypoint's x and y
@@ -175,8 +182,10 @@ class MedianSavgolSmoother:
 
             # Get the last value from the filtered series (corresponding to current frame)
             # Use the original value if smoothing resulted in NaN
-            current_x_smooth = smoothed_x[-1] if not np.isnan(smoothed_x[-1]) else keypoints[k, 0]
-            current_y_smooth = smoothed_y[-1] if not np.isnan(smoothed_y[-1]) else keypoints[k, 1]
+            # A low-confidence point in the CURRENT frame is returned raw (not replaced by an extrapolated estimate).
+            current_ok = score_series[-1] >= kpt_thr
+            current_x_smooth = smoothed_x[-1] if current_ok and not np.isnan(smoothed_x[-1]) else keypoints[k, 0]
+            current_y_smooth = smoothed_y[-1] if current_ok and not np.isnan(smoothed_y[-1]) else keypoints[k, 1]
 
             smoothed_keypoints_current[k, 0] = current_x_smooth
             smoothed_keypoints_current[k, 1] = current_y_smooth

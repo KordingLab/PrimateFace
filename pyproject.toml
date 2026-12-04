@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "primateface"
-version = "0.2.0"
+version = "1.0.0"
 description = "A Machine Learning Resource for Automated Face Analysis in Human and Non-human Primates"
 readme = "README.md"
 license = {text = "MIT"}
@@ -15,17 +15,18 @@ authors = [
 maintainers = [
     {name = "Felipe Parodi", email = "fparodi@upenn.edu"},
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 keywords = ["computer vision", "face detection", "pose estimation", "primates", "deep learning"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Scientific/Engineering :: Image Recognition",
 ]
@@ -46,11 +47,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# GUI and YOLO-based tools
+# GUI tools (permissively licensed; no AGPL dependencies)
 gui = [
-    "ultralytics>=8.0.0",
     "gradio>=3.0.0",
     "pyngrok>=5.0.0",
+]
+
+# v1.0.0 RF-DETR-M detector (Apache-2.0)
+rfdetr = [
+    "rfdetr>=1.1.0",
 ]
 
 # MMDetection and MMPose models
@@ -123,10 +128,11 @@ dev = [
     "gdown>=4.0.0",  # Legacy: for downloading demo assets from Google Drive
 ]
 
-# Complete installation (excludes framework-specific: mmlab, dlc, sleap)
+# Complete installation (excludes framework-specific: mmlab, dlc, sleap; zero AGPL dependencies)
 all = [
+    # RF-DETR-M face detector (Apache-2.0)
+    "rfdetr>=1.1.0",
     # GUI tools
-    "ultralytics>=8.0.0",
     "gradio>=3.0.0",
     "pyngrok>=5.0.0",
     # DINOv2 and transformers
@@ -144,8 +150,9 @@ all = [
 primateface = "primateface.cli:main"
 
 [project.urls]
-Homepage = "https://primateface.studio"
-Documentation = "https://docs.primateface.studio"
+Homepage = "https://kordinglab.com/PrimateFace/"
+Documentation = "https://kordinglab.com/PrimateFace/docs/"
+Tutorials = "https://kordinglab.com/PrimateFace/docs/guides/tutorials/"
 Repository = "https://github.com/KordingLab/PrimateFace"
 "Bug Reports" = "https://github.com/KordingLab/PrimateFace/issues"
 Paper = "https://www.biorxiv.org/content/10.1101/2025.08.12.669927"
@@ -154,8 +161,8 @@ Paper = "https://www.biorxiv.org/content/10.1101/2025.08.12.669927"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["primateface*", "analysis*", "demos*", "dinov2*", "evals*", "gui*", "landmark_converter*"]
-exclude = ["tests*", "docs*", "notebooks*"]
+include = ["primateface*", "demos*", "dinov2*", "evals*", "gui*"]
+exclude = ["tests*", "docs*", "notebooks*", "scripts*"]
 
 [tool.setuptools.package-data]
 "*" = ["*.json", "*.yaml", "*.yml", "*.txt", "*.md"]

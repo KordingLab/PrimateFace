@@ -26,7 +26,7 @@ class Detector:
     
     This class provides detection capabilities for both single frames
     and batch processing, with support for NMS and confidence thresholding.
-    Works with MMDetection, Ultralytics, and future frameworks.
+    Works with RF-DETR (default, Apache-2.0), MMDetection, and future frameworks.
     
     Attributes:
         framework: Detection framework type.
@@ -91,10 +91,10 @@ class Detector:
         Returns:
             List of bounding boxes [x1, y1, x2, y2] or tuple with scores.
         """
-        if self.framework == FrameworkType.MMDET:
+        if self.framework == FrameworkType.RFDETR:
+            return self._detect_rfdetr(frame, return_scores)
+        elif self.framework == FrameworkType.MMDET:
             return self._detect_mmdet(frame, return_scores)
-        elif self.framework == FrameworkType.ULTRALYTICS:
-            return self._detect_ultralytics(frame, return_scores)
         else:
             raise ValueError(f"Detection not supported for {self.framework}")
     
@@ -137,25 +137,22 @@ class Detector:
         
         return (final_bboxes, final_scores) if return_scores else final_bboxes
     
-    def _detect_ultralytics(
+    def _detect_rfdetr(
         self,
         frame: np.ndarray,
         return_scores: bool
     ) -> Union[List[List[float]], Tuple[List[List[float]], List[float]]]:
-        """Detect using Ultralytics YOLO."""
-        results = self.model(frame, conf=self.bbox_thr, iou=self.nms_thr)
-        
-        if len(results) == 0 or len(results[0].boxes) == 0:
+        """Detect faces using Apache-2.0 RF-DETR-M."""
+        from PIL import Image
+
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        dets = self.model.predict(Image.fromarray(rgb), threshold=self.bbox_thr)
+        if dets is None or len(dets.xyxy) == 0:
             return ([], []) if return_scores else []
-        
-        boxes = results[0].boxes
-        bboxes = boxes.xyxy.cpu().numpy().tolist()
-        scores = boxes.conf.cpu().numpy().tolist()
-        
-        if len(bboxes) > self.max_instances:
-            bboxes = bboxes[:self.max_instances]
-            scores = scores[:self.max_instances]
-        
+
+        order = np.argsort(-dets.confidence)
+        bboxes = dets.xyxy[order][: self.max_instances].tolist()
+        scores = dets.confidence[order][: self.max_instances].tolist()
         return (bboxes, scores) if return_scores else bboxes
     
     def detect_batch(

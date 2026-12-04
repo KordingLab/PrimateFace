@@ -5,6 +5,27 @@ All notable changes to PrimateFace will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-11-29
+
+### Added
+- **Permissive v1.0.0 Model Stack (MIT / Apache-2.0 / BSD-3-Clause)**
+  - `RF-DETR-M` (Apache-2.0) primate face detector for real-time and high-accuracy detection
+  - 68-point facial landmark models: `ViTPose-L`, `HRNetV2-W18`, and `RTMPose-M`
+  - `ConvNeXt-Small` 69-genus primate face classifier
+  - Universal Procrustes RBF `68→48` landmark converter (NumPy-only, ~1.3 ms/face on CPU, 2.6 MB artifact)
+- **Release Hygiene & Integrity**
+  - SHA-256 checkpoint verification in model manager (`primateface/_model_manager.py`)
+  - Dyadic & multi-individual facial interaction starter notebook (`demos/notebooks/dyadic_facial_interaction.ipynb`)
+  - 5 curated, reproducible Jupyter tutorial notebooks under `demos/notebooks/`
+- **Data & Weights Distribution**
+  - Pretrained models on Hugging Face: [https://huggingface.co/fparodi/primateface-models](https://huggingface.co/fparodi/primateface-models)
+  - Dataset on Hugging Face: [https://huggingface.co/datasets/fparodi/PrimateFace](https://huggingface.co/datasets/fparodi/PrimateFace)
+  - Code & tutorials on GitHub: [https://github.com/KordingLab/PrimateFace](https://github.com/KordingLab/PrimateFace)
+
+### Removed
+- Removed AGPL-licensed `ultralytics` / YOLO dependency and framework wrappers to guarantee a 100% permissive release stack
+- Removed deprecated third-party notebooks (`infant_gaze_following.ipynb`, `facial_action_discovery.ipynb`, `landmark_demographics.ipynb`) and associated `GazeLLE` / `MotionMapper` dependencies
+
 ## [0.1.0] - 2025-08-22
 
 ### Added
@@ -37,28 +58,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - VLM genus classification requires >PyTorch 2.1.0 specifically
 - High GPU memory usage for batch processing (recommend 8GB+ VRAM)
 
-## Future Releases
-
-### [0.2.0] - Planned Q4 2025
-- Enhanced cross-species generalization
-- Real-time video processing optimizations  
-- Additional pre-trained models for rare species
-- Docker container for easy deployment
-- Extended dataset with additional annotations
-
-### [0.3.0] - Planned Q1 2026
-- Monocular 3D facial reconstruction from 2D landmarks
-- Custom cross-species gaze tracking
-- Automated pipelines for facial action unit recognition
-- Integration with additional frameworks
-
 ## Contributing
 
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for information on how to contribute to PrimateFace.
 
 ## Links
 
-- [Documentation](https://primateface.studio)
+- [Project Showcase](https://kordinglab.com/PrimateFace/)
+- [Documentation](https://kordinglab.com/PrimateFace/docs/)
+- [Tutorials](https://kordinglab.com/PrimateFace/docs/guides/tutorials/)
 - [Paper](https://www.biorxiv.org/content/10.1101/2025.08.12.669927)
-- [Dataset](https://huggingface.co/datasets/fparodi/PrimateFace)
+- [Dataset (Hugging Face)](https://huggingface.co/datasets/fparodi/PrimateFace)
+- [Models (Hugging Face)](https://huggingface.co/fparodi/primateface-models)
 - [GitHub](https://github.com/KordingLab/PrimateFace)

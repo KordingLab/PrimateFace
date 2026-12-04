@@ -25,7 +25,7 @@ from mmpose.apis import inference_topdown, init_model
 from mmpose.evaluation.functional import nms
 from mmpose.structures import merge_data_samples, PoseDataSample
 from mmpose.utils import adapt_mmdet_pipeline
-from viz_utils import FastPoseVisualizer
+from primateface._viz import FastPoseVisualizer
 import torch
 import matplotlib
 matplotlib.use('Agg')
@@ -626,6 +626,11 @@ def main():
         action="store_true",
         help="Do not draw skeleton links, only keypoints."
     )
+    parser.add_argument("--det-config", default=DET_CONFIG, help="MMDetection config path")
+    parser.add_argument("--det-checkpoint", default=DET_CHECKPOINT, help="MMDetection checkpoint path")
+    parser.add_argument("--pose-config", default=None, help="Optional single pose config override")
+    parser.add_argument("--pose-checkpoint", default=None, help="Optional single pose checkpoint override")
+    parser.add_argument("--device", default="cuda:0", help="Torch device (default: cuda:0)")
 
     args = parser.parse_args()
 
@@ -649,12 +654,16 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
 
     processed_data: Union[List[List[np.ndarray]], List[Dict[str, Any]]]
-    
+
+    if args.pose_config and args.pose_checkpoint:
+        POSE_MODELS.clear()
+        POSE_MODELS["pose_model"] = {"config": args.pose_config, "checkpoint": args.pose_checkpoint}
+
     print("Initializing detector...")
     detector = init_detector(
-        DET_CONFIG,
-        DET_CHECKPOINT,
-        device="cuda:0"
+        args.det_config,
+        args.det_checkpoint,
+        device=args.device
     )
     detector.cfg = adapt_mmdet_pipeline(detector.cfg)
         

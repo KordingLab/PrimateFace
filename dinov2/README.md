@@ -128,6 +128,6 @@ Common issues and solutions:
 
 ## Documentation
 
-- **[API Reference (Internals)](../docs/api/dinov2.md#internals)** - Detailed internals and implementation
-- **[Main Documentation](https://docs.primateface.studio)** - Complete PrimateFace documentation
+- **[Pseudo-Labeling & DINOv2 Guide](../docs/guides/annotation-and-selection.md)** - Workflow guide and empirical selection tips
+- **[Main Documentation](https://kordinglab.com/PrimateFace/docs/)** - Complete PrimateFace documentation
 - **[DINOv2 Paper](https://arxiv.org/abs/2304.07193)** - Original publication

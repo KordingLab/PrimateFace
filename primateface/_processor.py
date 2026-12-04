@@ -27,20 +27,54 @@ import argparse
 import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
+try:
+    import json_tricks
+except ImportError:
+    import json as json_tricks  # type: ignore[no-redef]
+try:
+    import natsort
+except ImportError:
+    natsort = None  # type: ignore[assignment]
 
 import cv2
-import json_tricks
-import mmcv
-import natsort
 import numpy as np
 import torch
-from mmdet.apis import inference_detector, init_detector
-from mmengine.structures import InstanceData
-from mmpose.apis import inference_topdown, init_model as init_pose_estimator
-from mmpose.evaluation.functional import nms
-from mmpose.structures import merge_data_samples
-from mmpose.utils import adapt_mmdet_pipeline
+from PIL import Image
 from tqdm import tqdm
+
+try:
+    from mmengine.structures import InstanceData
+    from mmpose.apis import inference_topdown, init_model as init_pose_estimator
+    from mmpose.evaluation.functional import nms
+    from mmpose.structures import merge_data_samples
+    _HAS_MMPOSE = True
+except ImportError:
+    InstanceData = None  # type: ignore[assignment,misc]
+    inference_topdown = None  # type: ignore[assignment]
+    init_pose_estimator = None  # type: ignore[assignment]
+    merge_data_samples = None  # type: ignore[assignment]
+    _HAS_MMPOSE = False
+
+    def nms(dets: np.ndarray, thr: float) -> List[int]:  # type: ignore[misc]
+        """Pure-NumPy greedy NMS fallback when MMPose is not installed."""
+        if len(dets) == 0:
+            return []
+        x1, y1, x2, y2, scores = dets[:, 0], dets[:, 1], dets[:, 2], dets[:, 3], dets[:, 4]
+        areas = np.maximum(0.0, x2 - x1) * np.maximum(0.0, y2 - y1)
+        order = scores.argsort()[::-1]
+        keep: List[int] = []
+        while order.size > 0:
+            i = int(order[0])
+            keep.append(i)
+            xx1 = np.maximum(x1[i], x1[order[1:]])
+            yy1 = np.maximum(y1[i], y1[order[1:]])
+            xx2 = np.minimum(x2[i], x2[order[1:]])
+            yy2 = np.minimum(y2[i], y2[order[1:]])
+            inter = np.maximum(0.0, xx2 - xx1) * np.maximum(0.0, yy2 - yy1)
+            union = areas[i] + areas[order[1:]] - inter
+            iou = np.where(union > 0, inter / union, 0.0)
+            order = order[1:][iou <= thr]
+        return keep
 
 from ._constants import (
     ALIGNED_FACE_SIZE,
@@ -133,7 +167,7 @@ class PrimateFaceProcessor:
     
     def __init__(
         self,
-        det_config: str,
+        det_config: Optional[str],
         det_checkpoint: str,
         pose_config: Optional[str] = None,
         pose_checkpoint: Optional[str] = None,
@@ -143,29 +177,36 @@ class PrimateFaceProcessor:
         savgol_window: int = DEFAULT_SAVGOL_WINDOW,
         savgol_order: int = DEFAULT_SAVGOL_ORDER,
     ):
-        """Initialize the processor with models and configurations.
-        
-        Args:
-            det_config: Path to detection model config file.
-            det_checkpoint: Path to detection model checkpoint.
-            pose_config: Path to pose model config file (optional).
-            pose_checkpoint: Path to pose model checkpoint (optional).
-            device: Device to use for inference.
-            use_smoothing: Whether to apply temporal smoothing (for videos).
-            median_window: Window size for median filter.
-            savgol_window: Window size for Savitzky-Golay filter.
-            savgol_order: Polynomial order for Savitzky-Golay filter.
+        """Initialize the processor with detection and pose models.
+
+        When ``det_config`` is ``None`` (or ``"rfdetr"``), initializes the
+        Apache-2.0 v1.0.0 ``RF-DETR-Medium`` detector; otherwise initializes
+        a legacy MMDetection detector from ``(det_config, det_checkpoint)``.
         """
         self.device = device
-        
+        self._det_backend = "rfdetr" if (det_config is None or str(det_config).lower() == "rfdetr") else "mmdet"
+
         # Initialize detection model
-        self.det_model = init_detector(
-            det_config,
-            det_checkpoint,
-            device=device,
-            cfg_options=dict(model=dict(test_cfg=dict(score_thr=0.01)))
-        )
-        self.det_model.cfg = adapt_mmdet_pipeline(self.det_model.cfg)
+        if self._det_backend == "rfdetr":
+            from rfdetr import RFDETRMedium
+            rfdetr_dev = "cuda" if str(device).startswith("cuda") else str(device)
+            self.det_model = RFDETRMedium(
+                pretrain_weights=det_checkpoint,
+                resolution=960,
+                positional_encoding_size=60,
+                num_classes=1,
+                device=rfdetr_dev,
+            )
+        else:
+            from mmdet.apis import init_detector
+            from mmpose.utils import adapt_mmdet_pipeline
+            self.det_model = init_detector(
+                det_config,
+                det_checkpoint,
+                device=device,
+                cfg_options=dict(model=dict(test_cfg=dict(score_thr=0.01)))
+            )
+            self.det_model.cfg = adapt_mmdet_pipeline(self.det_model.cfg)
         
         # Initialize pose model if provided
         self.pose_model = None
@@ -213,22 +254,28 @@ class PrimateFaceProcessor:
             Tuple of (bboxes, scores) where bboxes is array of [x1, y1, x2, y2]
             and scores is array of confidence values.
         """
-        det_result = inference_detector(self.det_model, image)
-        pred_instances = det_result.pred_instances.cpu().numpy()
-        
-        # Filter by detection category
-        bboxes = pred_instances.bboxes
-        labels = pred_instances.labels
-        scores = pred_instances.scores
-        
-        # Filter by category and threshold
-        keep_idxs = np.logical_and(
-            labels == DET_CAT_ID,
-            scores > bbox_thr
-        )
-        
-        bboxes = bboxes[keep_idxs]
-        scores = scores[keep_idxs]
+        if self._det_backend == "rfdetr":
+            rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+            det = self.det_model.predict(Image.fromarray(rgb), threshold=float(bbox_thr))
+            if det.xyxy is None or len(det.xyxy) == 0:
+                return np.empty((0, 4), dtype=np.float32), np.empty((0,), dtype=np.float32)
+            bboxes = np.asarray(det.xyxy, dtype=np.float32)
+            scores = np.asarray(det.confidence, dtype=np.float32)
+        else:
+            from mmdet.apis import inference_detector
+            det_result = inference_detector(self.det_model, image)
+            pred_instances = det_result.pred_instances.cpu().numpy()
+
+            bboxes = pred_instances.bboxes
+            labels = pred_instances.labels
+            scores = pred_instances.scores
+
+            keep_idxs = np.logical_and(
+                labels == DET_CAT_ID,
+                scores > bbox_thr
+            )
+            bboxes = bboxes[keep_idxs]
+            scores = scores[keep_idxs]
         
         # Apply NMS
         if len(bboxes) > 0:
@@ -512,7 +559,7 @@ class PrimateFaceProcessor:
                 image_files.extend(image_path.glob(ext))
             
             # Sort files
-            image_files = natsort.natsorted(image_files)
+            image_files = natsort.natsorted(image_files) if natsort is not None else sorted(image_files)
         
         output_dir.mkdir(parents=True, exist_ok=True)
         

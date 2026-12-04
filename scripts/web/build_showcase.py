@@ -6,7 +6,7 @@ Generates a clean, self-contained HTML page from ONE source of truth for:
   2. KordingLab/PrimateFace GitHub Pages (--target kordinglab -> site/index.html)
   3. pipeparodi.com/primateface/ Jekyll subpage (--target pipeparodi -> primateface/index.html)
 
-All quantitative figures match Nature Methods revision NMETH-A61880 (v1.0.0).
+All quantitative figures match PrimateFace v1.0.0.
 """
 from __future__ import annotations
 

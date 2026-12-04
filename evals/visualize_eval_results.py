@@ -243,28 +243,34 @@ def plot_genus_metrics(df: pl.DataFrame, output_dir: Path, color_map: Dict[str, 
 
 def main() -> None:
     """Main execution pipeline for generating visualizations."""
-    OUTPUT_DIR.mkdir(exist_ok=True)
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Visualize per-genus and per-superfamily evaluation metrics")
+    parser.add_argument("--results", type=Path, default=RESULTS_JSON_PATH, help="Evaluation results JSON path")
+    parser.add_argument("--label-csv", type=Path, default=LABEL_CSV, help="Optional CSV mapping Genus to Superfamily")
+    parser.add_argument("--output", type=Path, default=OUTPUT_DIR, help="Output directory for SVG plots")
+    args = parser.parse_args()
+
+    args.output.mkdir(parents=True, exist_ok=True)
     plt.style.use("seaborn-v0_8-paper")
     plt.rcParams["svg.fonttype"] = "none"
 
-    df = load_and_prepare_data(RESULTS_JSON_PATH)
+    df = load_and_prepare_data(args.results)
     if df is None:
         return
 
-    # Generate color map from original CSV to maintain consistency
     try:
-        superfamily_df = pl.read_csv(LABEL_CSV)
+        superfamily_df = pl.read_csv(args.label_csv)
         superfamilies = superfamily_df["Superfamily"].unique().drop_nulls().to_list()
         color_map = generate_color_map(superfamilies)
     except FileNotFoundError:
-        print(f"Warning: Superfamily CSV not found at {LABEL_CSV}. Using unique values from results.")
+        print(f"Warning: Superfamily CSV not found at {args.label_csv}. Using unique values from results.")
         superfamilies = df["superfamily"].unique().to_list()
         color_map = generate_color_map(superfamilies)
-    
-    # Generate and save all plots
-    plot_superfamily_metrics(df, OUTPUT_DIR, color_map)
-    plot_genus_metrics(df, OUTPUT_DIR, color_map, order_by="alphabetical")
-    plot_genus_metrics(df, OUTPUT_DIR, color_map, order_by="superfamily")
+
+    plot_superfamily_metrics(df, args.output, color_map)
+    plot_genus_metrics(df, args.output, color_map, order_by="alphabetical")
+    plot_genus_metrics(df, args.output, color_map, order_by="superfamily")
 
     print("\nVisualization script finished.")
 
