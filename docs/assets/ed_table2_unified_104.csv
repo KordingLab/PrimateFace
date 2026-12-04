@@ -1,0 +1,105 @@
+row,region,unified_name,coco68_index,coco68_number,coco68_name,dlc55_number,dlc55_name,pf48_index,legacy49_index,pf48_name,pf48_source,median_offset_to_coco_iod,definition,definition_source,correspondence_note
+1,jaw_contour,right_jaw_1,0,1,jaw_00,,,,,,,,"Jaw contour point 1 of 17, subject's right side (ear level)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+2,jaw_contour,right_jaw_2,1,2,jaw_01,,,,,,,,"Jaw contour point 2 of 17, subject's right side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+3,jaw_contour,right_jaw_3,2,3,jaw_02,,,,,,,,"Jaw contour point 3 of 17, subject's right side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+4,jaw_contour,right_jaw_4,3,4,jaw_03,,,,,,,,"Jaw contour point 4 of 17, subject's right side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+5,jaw_contour,right_jaw_5,4,5,jaw_04,,,,,,,,"Jaw contour point 5 of 17, subject's right side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+6,jaw_contour,right_jaw_6,5,6,jaw_05,,,,,,,,"Jaw contour point 6 of 17, subject's right side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+7,jaw_contour,right_jaw_7,6,7,jaw_06,,,,,,,,"Jaw contour point 7 of 17, subject's right side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+8,jaw_contour,right_jaw_8,7,8,jaw_07,,,,,,,,"Jaw contour point 8 of 17, subject's right side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+9,contour,chin,8,9,jaw_08,14,OutlineChin_Mid,6,7,OutlineChin_Mid,COCO-68 & DLC-55,0.2769,Point on outline of centre of chin,DLC-55 (Witham),chin midline (direct COCO-68 to PF-48 correspondence); macaque chin outline vs human menton
+10,jaw_contour,left_jaw_8,9,10,jaw_09,,,,,,,,"Jaw contour point 10 of 17, subject's left side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+11,jaw_contour,left_jaw_7,10,11,jaw_10,,,,,,,,"Jaw contour point 11 of 17, subject's left side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+12,jaw_contour,left_jaw_6,11,12,jaw_11,,,,,,,,"Jaw contour point 12 of 17, subject's left side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+13,jaw_contour,left_jaw_5,12,13,jaw_12,,,,,,,,"Jaw contour point 13 of 17, subject's left side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+14,jaw_contour,left_jaw_4,13,14,jaw_13,,,,,,,,"Jaw contour point 14 of 17, subject's left side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+15,jaw_contour,left_jaw_3,14,15,jaw_14,,,,,,,,"Jaw contour point 15 of 17, subject's left side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+16,jaw_contour,left_jaw_2,15,16,jaw_15,,,,,,,,"Jaw contour point 16 of 17, subject's left side (toward chin)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+17,jaw_contour,left_jaw_1,16,17,jaw_16,,,,,,,,"Jaw contour point 17 of 17, subject's left side (ear level)",iBUG-300W / COCO-WholeBody,human jaw contour; no macaque homologue in PF-48
+18,contour,outline_top,,,,8,OutlineTop_Mid,0,1,OutlineTop_Mid,DLC-55 only,,Top centre of outline of face (outline is edge of the hairless area),DLC-55 (Witham),face outline (top midline); no COCO-68 analogue
+19,contour,right_outline_top,,,,9,OutlineTop_Right,1,2,OutlineTop_Right,DLC-55 only,,Outline at point horizontally aligned to right eye,DLC-55 (Witham),face outline; no COCO-68 analogue
+20,contour,right_outline_brow,,,,10,OutlineRight_Brow,2,3,OutlineRight_Brow,DLC-55 only,,Outline at point vertically aligned to right eye,DLC-55 (Witham),face outline at brow level; no COCO-68 analogue
+21,contour,right_outline_indent,,,,11,OutlineRight_Indent,3,4,OutlineRight_Indent,DLC-55 only,,"Right indent of outline, immediately above right cheek",DLC-55 (Witham),cheek indent; not on the human jaw contour
+22,contour,right_outline_cheek,,,,12,OutlineRight_Cheek,4,5,OutlineRight_Cheek,DLC-55 only,,Outermost point on outline of right cheek,DLC-55 (Witham),cheek outline; no 1-to-1 jaw point
+23,contour,left_outline_cheek,,,,16,OutlineLeft_Cheek,8,9,OutlineLeft_Cheek,DLC-55 only,,Outermost point on outline of left cheek,DLC-55 (Witham),cheek outline; no 1-to-1 jaw point
+24,contour,left_outline_indent,,,,17,OutlineLeft_Indent,9,10,OutlineLeft_Indent,DLC-55 only,,"Left indent of outline, immediately above left cheek",DLC-55 (Witham),cheek indent; not on the human jaw contour
+25,contour,left_outline_brow,,,,18,OutlineLeft_Brow,10,11,OutlineLeft_Brow,DLC-55 only,,Outline at point vertically aligned to left eye,DLC-55 (Witham),face outline at brow level; no COCO-68 analogue
+26,contour,left_outline_top,,,,19,OutlineTop_Left,11,12,OutlineTop_Left,DLC-55 only,,Outline at point horizontally aligned to left eye,DLC-55 (Witham),face outline; no COCO-68 analogue
+27,head,head_top,,,,1,HeadTop_Mid,,,,,,Centre of top of head,DLC-55 (Witham),excluded from PF-48 (legacy 49-point archive index 0; omitted by the 48-point converter)
+28,ears,right_ear_top_join,,,,2,RightEarTop_Join,,,,,,Where the top of the right ear joins the side of the face,DLC-55 (Witham),ear point (excluded from PF-48)
+29,ears,right_ear_top,,,,3,RightEarTop_High,,,,,,Highest point of the right ear,DLC-55 (Witham),ear point (excluded from PF-48)
+30,ears,right_ear_outer,,,,4,RightEar_Outer,,,,,,Outermost point of right ear,DLC-55 (Witham),ear point (excluded from PF-48)
+31,ears,right_ear_bottom,,,,5,RightEarBottom_Low,,,,,,Lowest point of right ear,DLC-55 (Witham),ear point (excluded from PF-48)
+32,ears,right_ear_bottom_join,,,,6,RightEarBottom_Join,,,,,,Where the bottom of the right ear joins the side of the face,DLC-55 (Witham),ear point (excluded from PF-48)
+33,ears,right_ear_tragus,,,,7,RightEar_Tragus,,,,,,Tragus of the right ear,DLC-55 (Witham),ear point (excluded from PF-48)
+34,ears,left_ear_top_join,,,,20,LeftEarTop_Join,,,,,,Where the top of the left ear joins the side of the face,DLC-55 (Witham),ear point (excluded from PF-48)
+35,ears,left_ear_top,,,,21,LeftEarTop_High,,,,,,Highest point of the left ear,DLC-55 (Witham),ear point (excluded from PF-48)
+36,ears,left_ear_outer,,,,22,LeftEar_Outer,,,,,,Outermost point of left ear,DLC-55 (Witham),ear point (excluded from PF-48)
+37,ears,left_ear_bottom,,,,23,LeftEarBottom_Low,,,,,,Lowest point of left ear,DLC-55 (Witham),ear point (excluded from PF-48)
+38,ears,left_ear_bottom_join,,,,24,LeftEarBottom_Join,,,,,,Where the bottom of the left ear joins the side of the face,DLC-55 (Witham),ear point (excluded from PF-48)
+39,ears,left_ear_tragus,,,,25,LeftEar_Tragus,,,,,,Tragus of the left ear,DLC-55 (Witham),ear point (excluded from PF-48)
+40,brows,right_brow_outer,17,18,rbrow_outer,39,RightBrow_Outer,23,24,RightBrow_Outer,COCO-68 & DLC-55,0.0516,Outer right point of brow (approx aligned with outer corner of right eye),DLC-55 (Witham),right brow outer end
+41,brows,right_brow_outer_mid,18,19,rbrow_2,,,,,,,,"Eyebrow, subject's right, point 2 of 5 from outer end",iBUG-300W / COCO-WholeBody,not in PF-48
+42,brows,right_brow_middle,19,20,rbrow_mid,40,RightBrow_Top,24,25,RightBrow_Top,COCO-68 & DLC-55,0.0365,Top right point of brow (approx aligned with centre of right eye),DLC-55 (Witham),right brow apex (COCO 5-pt brow middle)
+43,brows,right_brow_inner_mid,20,21,rbrow_4,,,,,,,,"Eyebrow, subject's right, point 4 of 5 from outer end",iBUG-300W / COCO-WholeBody,not in PF-48
+44,brows,right_brow_inner,21,22,rbrow_inner,41,RightBrow_Inner,25,26,RightBrow_Inner,COCO-68 & DLC-55,0.0603,Inner right point of brow (approx aligned with inner corner of right eye),DLC-55 (Witham),right brow inner end
+45,brows,left_brow_inner,22,23,lbrow_inner,43,LeftBrow_Inner,27,28,LeftBrow_Inner,COCO-68 & DLC-55,0.0414,Inner left point of brow (approx aligned with inner corner of left eye),DLC-55 (Witham),left brow inner end
+46,brows,left_brow_inner_mid,23,24,lbrow_2,,,,,,,,"Eyebrow, subject's left, point 4 of 5 from outer end",iBUG-300W / COCO-WholeBody,not in PF-48
+47,brows,left_brow_middle,24,25,lbrow_mid,44,LeftBrow_Top,28,29,LeftBrow_Top,COCO-68 & DLC-55,0.0366,Top left point of brow (approx aligned with centre of left eye),DLC-55 (Witham),left brow apex (COCO 5-pt brow middle)
+48,brows,left_brow_outer_mid,25,26,lbrow_4,,,,,,,,"Eyebrow, subject's left, point 2 of 5 from outer end",iBUG-300W / COCO-WholeBody,not in PF-48
+49,brows,left_brow_outer,26,27,lbrow_outer,45,LeftBrow_Outer,29,30,LeftBrow_Outer,COCO-68 & DLC-55,0.0505,Outer left point of brow (approx aligned with outer corner of left eye),DLC-55 (Witham),left brow outer end
+50,brows,glabella,,,,42,Brow_MidPoint,26,27,Brow_MidPoint,DLC-55 only,,Mid point of brow,DLC-55 (Witham),glabella between brows; no COCO-68 analogue
+51,eyes,right_eye_outer_corner,36,37,reye_outer,29,RightEye_Outer,15,16,RightEye_Outer,COCO-68 & DLC-55,0.0325,Outer corner of right eye,DLC-55 (Witham),right outer eye corner (direct COCO-68 to PF-48 correspondence)
+52,eyes,right_eye_upper_lid_outer,37,38,reye_upper_outer,,,,,,,,"Eye, subject's right: upper outer lid",iBUG-300W / COCO-WholeBody,not in PF-48
+53,eyes,right_eye_upper_lid_inner,38,39,reye_upper_inner,,,,,,,,"Eye, subject's right: upper inner lid",iBUG-300W / COCO-WholeBody,not in PF-48
+54,eyes,right_eye_inner_corner,39,40,reye_inner,27,RightEye_Inner,13,14,RightEye_Inner,COCO-68 & DLC-55,0.0265,Inner corner of right eye,DLC-55 (Witham),right inner eye corner (direct COCO-68 to PF-48 correspondence)
+55,eyes,right_eye_lower_lid_inner,40,41,reye_lower_inner,,,,,,,,"Eye, subject's right: lower inner lid",iBUG-300W / COCO-WholeBody,not in PF-48
+56,eyes,right_eye_lower_lid_outer,41,42,reye_lower_outer,,,,,,,,"Eye, subject's right: lower outer lid",iBUG-300W / COCO-WholeBody,not in PF-48
+57,eyes,left_eye_inner_corner,42,43,leye_inner,33,LeftEye_Inner,18,19,LeftEye_Inner,COCO-68 & DLC-55,0.0317,Inner corner of left eye,DLC-55 (Witham),left inner eye corner (direct COCO-68 to PF-48 correspondence)
+58,eyes,left_eye_upper_lid_inner,43,44,leye_upper_inner,,,,,,,,"Eye, subject's left: upper inner lid",iBUG-300W / COCO-WholeBody,not in PF-48
+59,eyes,left_eye_upper_lid_outer,44,45,leye_upper_outer,,,,,,,,"Eye, subject's left: upper outer lid",iBUG-300W / COCO-WholeBody,not in PF-48
+60,eyes,left_eye_outer_corner,45,46,leye_outer,35,LeftEye_Outer,20,21,LeftEye_Outer,COCO-68 & DLC-55,0.0429,Outer corner of left eye,DLC-55 (Witham),left outer eye corner (direct COCO-68 to PF-48 correspondence)
+61,eyes,left_eye_lower_lid_outer,46,47,leye_lower_outer,,,,,,,,"Eye, subject's left: lower outer lid",iBUG-300W / COCO-WholeBody,not in PF-48
+62,eyes,left_eye_lower_lid_inner,47,48,leye_lower_inner,,,,,,,,"Eye, subject's left: lower inner lid",iBUG-300W / COCO-WholeBody,not in PF-48
+63,eyes,right_eye_upper_lid_mid,,,,28,RightEye_Top,14,15,RightEye_Top,DLC-55 only,,Highest point of right eye,DLC-55 (Witham),upper-lid midpoint; lies between COCO 37/38
+64,eyes,right_eye_lower_lid_mid,,,,30,RightEye_Bottom,16,17,RightEye_Bottom,DLC-55 only,,Lowest point of right eye,DLC-55 (Witham),lower-lid midpoint; lies between COCO 40/41
+65,eyes,right_eye_pupil,,,,31,RightEye_Pupil,17,18,RightEye_Pupil,DLC-55 only,,Centre of pupil of right eye,DLC-55 (Witham),pupil; COCO-68 has no pupil
+66,eyes,right_eye_highlight,,,,32,RightEye_Highlight,,,,,,Main highlight of right eye,DLC-55 (Witham),"excluded from PF-48: specular highlight, not anatomical; not in the lab schema"
+67,eyes,left_eye_upper_lid_mid,,,,34,LeftEye_Top,19,20,LeftEye_Top,DLC-55 only,,Highest point of left eye,DLC-55 (Witham),upper-lid midpoint; lies between COCO 43/44
+68,eyes,left_eye_lower_lid_mid,,,,36,LeftEye_Bottom,21,22,LeftEye_Bottom,DLC-55 only,,Lowest point of left eye,DLC-55 (Witham),lower-lid midpoint; lies between COCO 46/47
+69,eyes,left_eye_pupil,,,,37,LeftEye_Pupil,22,23,LeftEye_Pupil,DLC-55 only,,Centre of pupil of left eye,DLC-55 (Witham),pupil; COCO-68 has no pupil
+70,eyes,left_eye_highlight,,,,38,LeftEye_Highlight,,,,,,Main highlight of left eye,DLC-55 (Witham),"excluded from PF-48: specular highlight, not anatomical; not in the lab schema"
+71,nose,nasion,27,28,nose_bridge_top,26,Eyes_MidPoint,12,13,Eyes_MidPoint,COCO-68 & DLC-55,0.0297,Point halfway between two eyes on midline of face,DLC-55 (Witham),nasion / top of nasal bridge (direct COCO-68 to PF-48 correspondence)
+72,nose,nasal_bridge_upper,28,29,nose_bridge_2,,,38,39,COCO_keypt_29,COCO-68 only,0.0298,"Nasal bridge, upper-middle",iBUG-300W / COCO-WholeBody,"1-based COCO-68 landmark 29 (0-based index 28), nasal bridge"
+73,nose,nasal_bridge_lower,29,30,nose_bridge_3,,,39,40,COCO_keypt_30,COCO-68 only,0.0345,"Nasal bridge, lower-middle",iBUG-300W / COCO-WholeBody,"1-based COCO-68 landmark 30 (0-based index 29), nasal bridge"
+74,nose,nose_tip,30,31,nose_tip,50,NostrilsTop_Centre,34,35,NostrilsTop_Centre,COCO-68 & DLC-55,0.0599,Mid point of top of nostrils (on midline),DLC-55 (Witham),nose tip / top of nostrils (direct COCO-68 to PF-48 correspondence)
+75,nose,right_nostril_outer,31,32,nostril_r_outer,,,,,,,,"Outer edge of nostril base, subject's right",iBUG-300W / COCO-WholeBody,not in PF-48
+76,nose,right_nostril_bottom,32,33,nostril_r,47,RightNostrils_Bottom,31,32,RightNostrils_Bottom,COCO-68 & DLC-55,0.0567,Centre of bottom edge of right nostril,DLC-55 (Witham),right nostril base (direct COCO-68 to PF-48 correspondence)
+77,nose,subnasale,33,34,subnasale,,,,,,,,Subnasale (base of nasal septum),iBUG-300W / COCO-WholeBody,not in PF-48
+78,nose,left_nostril_bottom,34,35,nostril_l,48,LeftNostrils_Bottom,32,33,LeftNostrils_Bottom,COCO-68 & DLC-55,0.066,Centre of bottom edge of left nostril,DLC-55 (Witham),left nostril base (direct COCO-68 to PF-48 correspondence)
+79,nose,left_nostril_outer,35,36,nostril_l_outer,,,,,,,,"Outer edge of nostril base, subject's left",iBUG-300W / COCO-WholeBody,not in PF-48
+80,nose,right_nostril_top,,,,46,RightNostrils_Top,30,31,RightNostrils_Top,DLC-55 only,,Centre of top edge of right nostril,DLC-55 (Witham),nostril top; COCO-68 marks only the nostril base
+81,nose,left_nostril_top,,,,49,LeftNostrils_Top,33,34,LeftNostrils_Top,DLC-55 only,,Centre of top edge of left nostril,DLC-55 (Witham),nostril top; COCO-68 marks only the nostril base
+82,nose,philtrum_mid,,,,54,MidPoint_Nostrils_Mouth,37,38,MidPoint_Nostrils_Mouth,DLC-55 only,,Midpoint between bottom of nostrils and top lip (on midline),DLC-55 (Witham),philtrum midpoint between nostrils and mouth; no COCO-68 analogue
+83,mouth,right_mouth_corner,48,49,mouth_r_corner,13,OutlineRight_Mouth,5,6,OutlineRight_Mouth,COCO-68 & DLC-55,0.0704,Right corner of mouth,DLC-55 (Witham),right mouth corner (direct COCO-68 to PF-48 correspondence)
+84,mouth,right_upper_lip_lateral,49,50,ulip_outer_r2,,,40,41,COCO_keypt_50,COCO-68 only,0.0562,"Outer lip contour, upper lip, between corner and midline",iBUG-300W / COCO-WholeBody,"1-based COCO-68 landmark 50 (0-based index 49), upper outer lip"
+85,mouth,right_upper_lip_medial,50,51,ulip_outer_r1,,,41,42,COCO_keypt_51,COCO-68 only,0.0728,"Outer lip contour, upper lip, between corner and midline",iBUG-300W / COCO-WholeBody,"1-based COCO-68 landmark 51 (0-based index 50), upper outer lip"
+86,mouth,upper_lip_center,51,52,ulip_outer_top,51,UpperLip_Centre,35,36,UpperLip_Centre,COCO-68 & DLC-55,0.0616,Centre of upper lip,DLC-55 (Witham),upper lip centre (direct COCO-68 to PF-48 correspondence)
+87,mouth,left_upper_lip_medial,52,53,ulip_outer_l1,,,42,43,COCO_keypt_53,COCO-68 only,0.0756,"Outer lip contour, upper lip, between corner and midline",iBUG-300W / COCO-WholeBody,"1-based COCO-68 landmark 53 (0-based index 52), upper outer lip"
+88,mouth,left_upper_lip_lateral,53,54,ulip_outer_l2,,,43,44,COCO_keypt_54,COCO-68 only,0.0609,"Outer lip contour, upper lip, between corner and midline",iBUG-300W / COCO-WholeBody,"1-based COCO-68 landmark 54 (0-based index 53), upper outer lip"
+89,mouth,left_mouth_corner,54,55,mouth_l_corner,15,OutlineLeft_Mouth,7,8,OutlineLeft_Mouth,COCO-68 & DLC-55,0.0656,Left corner of mouth,DLC-55 (Witham),left mouth corner (direct COCO-68 to PF-48 correspondence)
+90,mouth,left_lower_lip_lateral,55,56,llip_outer_l2,,,44,45,COCO_keypt_56,COCO-68 only,0.0412,"Outer lip contour, lower lip, between corner and midline",iBUG-300W / COCO-WholeBody,"1-based COCO-68 landmark 56 (0-based index 55), lower outer lip"
+91,mouth,left_lower_lip_medial,56,57,llip_outer_l1,,,45,46,COCO_keypt_57,COCO-68 only,0.0616,"Outer lip contour, lower lip, between corner and midline",iBUG-300W / COCO-WholeBody,"1-based COCO-68 landmark 57 (0-based index 56), lower outer lip"
+92,mouth,lower_lip_center,57,58,llip_outer_bottom,53,LowerLip_Centre,36,37,LowerLip_Centre,COCO-68 & DLC-55,0.0778,Centre of lower lip,DLC-55 (Witham),lower lip centre (direct COCO-68 to PF-48 correspondence)
+93,mouth,right_lower_lip_medial,58,59,llip_outer_r1,,,46,47,COCO_keypt_59,COCO-68 only,0.0597,"Outer lip contour, lower lip, between corner and midline",iBUG-300W / COCO-WholeBody,"1-based COCO-68 landmark 59 (0-based index 58), lower outer lip"
+94,mouth,right_lower_lip_lateral,59,60,llip_outer_r2,,,47,48,COCO_keypt_60,COCO-68 only,0.0322,"Outer lip contour, lower lip, between corner and midline",iBUG-300W / COCO-WholeBody,"1-based COCO-68 landmark 60 (0-based index 59), lower outer lip"
+95,mouth,lips_meet_center,,,,52,LipsMeet_Centre,,,,,,Midpoint of lips (only present if lips meet),DLC-55 (Witham),excluded from PF-48: in SLEAP labelling skeleton but not exported (defined only when lips meet); ~COCO 62/66 when closed
+96,mouth_inner,right_mouth_corner_inner,60,61,mouth_r_inner_corner,,,,,,,,"Inner mouth corner, subject's right",iBUG-300W / COCO-WholeBody,not in PF-48
+97,mouth_inner,right_upper_lip_inner,61,62,ulip_inner_r,,,,,,,,"Inner lip contour, upper lip, off midline",iBUG-300W / COCO-WholeBody,not in PF-48
+98,mouth_inner,upper_lip_center_inner,62,63,ulip_inner_mid,,,,,,,,Upper inner lip midline,iBUG-300W / COCO-WholeBody,not in PF-48
+99,mouth_inner,left_upper_lip_inner,63,64,ulip_inner_l,,,,,,,,"Inner lip contour, upper lip, off midline",iBUG-300W / COCO-WholeBody,not in PF-48
+100,mouth_inner,left_mouth_corner_inner,64,65,mouth_l_inner_corner,,,,,,,,"Inner mouth corner, subject's left",iBUG-300W / COCO-WholeBody,not in PF-48
+101,mouth_inner,left_lower_lip_inner,65,66,llip_inner_l,,,,,,,,"Inner lip contour, lower lip, off midline",iBUG-300W / COCO-WholeBody,not in PF-48
+102,mouth_inner,lower_lip_center_inner,66,67,llip_inner_mid,,,,,,,,Lower inner lip midline,iBUG-300W / COCO-WholeBody,not in PF-48
+103,mouth_inner,right_lower_lip_inner,67,68,llip_inner_r,,,,,,,,"Inner lip contour, lower lip, off midline",iBUG-300W / COCO-WholeBody,not in PF-48
+104,neck,nape,,,,55,Neck_Nape,,,,,,Where back of head joins body (only present in profile),DLC-55 (Witham),"excluded from PF-48: profile-only, not a face point; not in the lab schema"

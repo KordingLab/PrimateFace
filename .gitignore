@@ -137,3 +137,6 @@ AGENTS.md
 
 results/
 analysis/
+
+# Keep 104-landmark table used by showcase generator
+!docs/assets/ed_table2_unified_104.csv
