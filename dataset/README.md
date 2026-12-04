@@ -1,86 +1,47 @@
-# PrimateFace Dataset
+# PrimateFace v1.0.0 Dataset
 
 ## Overview
-The PrimateFace dataset contains facial images and annotations for various primate species, including humans and non-human primates. This dataset supports research in comparative facial analysis, behavior recognition, and cross-species computer vision applications.
+
+The **PrimateFace v1.0.0** dataset is a curated, taxonomically broad resource for primate face analysis spanning **240,241 real non-human primate images** containing **291,231 verified face bounding boxes** (**240,516 training-usable faces** ≥32 px) across **69 genera** and all **six primate superfamilies** (*Lemuroidea*, *Lorisoidea*, *Tarsioidea*, *Ceboidea*, *Cercopithecoidea*, and *Hominoidea*), with 55 genera represented by at least 200 images.
+
+- **68-point facial landmarks:** Annotated on **158,012** faces clear enough for reliable keypoint placement, with 4-state per-landmark visibility (`visible`, `hidden`, `unsure`, `out-of-frame`).
+- **Six observable facial attributes:** Predicted across **281,520** attribute-labeled faces (teeth visibility, mouth openness, head tilt/pitch, apparent age class, head turn/yaw, and facial occlusion).
+- **Group-disjoint 80/10/10 splits:** All images are clustered into **221,570** independent image/video groups before splitting so related frames and near-duplicates never leak across train/val/test.
+- **Training-only synthetic supplement:** **36,360** synthetic faces (**15,894** thinned subset), strictly excluded from all evaluation splits (`synth_faces_final.parquet`).
 
 ## Dataset Access
 
-The PrimateFace dataset is available on Hugging Face (gated access):
-[https://huggingface.co/datasets/fparodi/PrimateFace](https://huggingface.co/datasets/fparodi/PrimateFace)
+- **Hugging Face Dataset (gated research access):** [https://huggingface.co/datasets/fparodi/PrimateFace](https://huggingface.co/datasets/fparodi/PrimateFace)
+  - Full manifests (`primateface_v1.0.0_images.parquet`, `primateface_v1.0.0_faces.parquet`, `split_manifest.parquet`, `synth_faces_final.parquet`)
+  - Canonical COCO-format detection and pose splits (`det_{train,val,test}.json.gz`, `pose_{train,val,test}.json.gz`)
+  - Tier-1 openly licensed image archives (**34,623 images**, 14.41%) with `tier1_license_attribution.csv`
+  - Tier-2 hydration metadata (**205,618 images**, 85.59%) with persistent URLs/IDs/SHA-256 hashes and `hydrate_tier2.py`
+- **Hugging Face Model Weights (public):** [https://huggingface.co/fparodi/primateface-models](https://huggingface.co/fparodi/primateface-models) (`SHA256SUMS.txt` verified)
+- **Code & Tutorials (GitHub):** [https://github.com/KordingLab/PrimateFace](https://github.com/KordingLab/PrimateFace)
 
-### Available Configs
+## Two-Tier Licensing & Usage Guidelines
 
-| Config | Keypoints | Description |
-|--------|-----------|-------------|
-| `mac-au-68kpt` | 68 (dlib/COCO) | Cayo Santiago action-unit videos, COCO Whole-Body face landmarks |
-| `mac-au-48kpt` | 48 (PrimateFace) | Cayo Santiago action-unit videos, PrimateFace custom landmarks |
-
-Both configs contain the same images annotated with different landmark sets.
-
-```python
-from datasets import load_dataset
-
-# Load 68-keypoint annotations (dlib/COCO convention)
-ds_68 = load_dataset("fparodi/PrimateFace", "mac-au-68kpt")
-
-# Load 48-keypoint annotations (PrimateFace convention)
-ds_48 = load_dataset("fparodi/PrimateFace", "mac-au-48kpt")
-```
-
-### Also Available
-- Pre-trained models: Available via `demos/download_models.py`
-- Sample images: Included in `demos/` for testing
-- Documentation: Complete API and format specifications
-
-## Data Usage and Licensing
-
-### Important Notice
-**Users must comply with the original licensing terms and usage restrictions of each source dataset.** The PrimateFace dataset aggregates data from multiple sources, each with their own licensing requirements and usage policies.
-
-### Usage Guidelines
-1. **Research Use Only**: This dataset is intended for academic and research purposes
-2. **Attribution Required**: Please cite both PrimateFace and the original data sources
-3. **Privacy Considerations**: Some datasets may contain human subjects - follow appropriate ethical guidelines
-4. **Commercial Use**: Check individual source dataset licenses for commercial usage restrictions
-
-### Data Sources
-The dataset includes contributions from various research institutions and publicly available datasets. Each subset maintains its original licensing terms:
-
-- Human facial data: Subject to privacy and ethical use restrictions
-- Non-human primate data: Various institutional data sharing agreements apply
-- Public domain imagery: No restrictions beyond attribution
-
-### Ethical Considerations
-- Respect privacy of human subjects in the dataset
-- Follow institutional guidelines for research involving primates
-- Do not use for surveillance or identification without proper authorization
-- Consider the ethical implications of cross-species facial analysis
-
-## Dataset Structure
-
-The dataset follows COCO format with extensions for facial landmarks:
-- Images: JPEG/PNG format
-- Annotations: JSON files with bounding boxes and 68-point facial landmarks
-- Metadata: Species, data source, collection context
+1. **Tier-1 (34,623 images, 14.41%):** Openly licensed media redistributed directly as image bytes with per-image license and attribution records (`tier1_license_attribution.csv`).
+2. **Tier-2 (205,618 images, 85.59%):** Distributed as full annotations, provenance metadata, and persistent provider identifiers, URLs, or SHA-256 content hashes under each source's original license terms.
+3. **Ethical scope:** PrimateFace measures observable facial geometry, kinematics, facial attributes, and genus identity; it is not validated for inferring internal emotions, pain, eye gaze, or species identity within a genus, and must not be used for unauthorized surveillance.
 
 ## Citation
-If you use this dataset, please cite:
+
+If you use the PrimateFace dataset or models, please cite:
 
 ```bibtex
 @article{parodi2025primateface,
-title={PrimateFace: A Machine Learning Resource for Automated Face Analysis in Human and Non-human Primates},
-author={Parodi, Felipe and Matelsky, Jordan and Lamacchia, Alessandro and Segado, Melanie and Jiang, Yaoguang and Regla-Vargas, Alejandra and Sofi, Liala and Kimock, Clare and Waller, Bridget M and Platt, Michael and others},
-journal={bioRxiv},
-pages={2025--08},
-year={2025},
-publisher={Cold Spring Harbor Laboratory}
+  title={PrimateFace: A Machine Learning Resource for Automated Face Analysis in Human and Non-human Primates},
+  author={Parodi, Felipe and Matelsky, Jordan K. and Lamacchia, Alessandro P. and Segado, Melanie and Jiang, Yaoguang and Regla-Vargas, Alejandra and Sofi, Liala and Kimock, Clare and Waller, Bridget M. and Platt, Michael L. and Kording, Konrad P.},
+  journal={bioRxiv},
+  year={2025},
+  doi={10.1101/2025.08.12.669927}
 }
 ```
 
-## Contact
-For questions about data usage or licensing:
-- Email: primateface@gmail.com
-- Felipe Parodi: fparodi@upenn.edu
+Dataset: [https://huggingface.co/datasets/fparodi/PrimateFace](https://huggingface.co/datasets/fparodi/PrimateFace) | Models: [https://huggingface.co/fparodi/primateface-models](https://huggingface.co/fparodi/primateface-models)
 
-## Disclaimer
-The authors and maintainers of PrimateFace make no warranties about the suitability of this data for any particular purpose and accept no liability for any use of the dataset.
+## Contact
+
+- Email: [primateface@gmail.com](mailto:primateface@gmail.com)
+- Felipe Parodi: [fparodi@upenn.edu](mailto:fparodi@upenn.edu)

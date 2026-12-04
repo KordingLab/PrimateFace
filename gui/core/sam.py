@@ -20,9 +20,7 @@ class SAMMasker:
     localization by projecting keypoints onto instance masks.
     
     Attributes:
-        model: SAM model instance.
-        predictor: SAM predictor for original implementation.
-        use_ultralytics: Whether using Ultralytics SAM.
+        predictor: SAM predictor (segment-anything, Apache-2.0).
         model_type: Type of SAM model.
     """
     
@@ -42,7 +40,7 @@ class SAMMasker:
             model_manager: Optional ModelManager for caching.
             
         Raises:
-            ImportError: If SAM is not installed.
+            ImportError: If segment-anything is not installed.
         """
         self.model_type = model_type
         self.device = device
@@ -51,32 +49,22 @@ class SAMMasker:
             model_manager = ModelManager()
         
         try:
-            from ultralytics import SAM
-            if checkpoint_path:
-                self.model = SAM(checkpoint_path)
-            else:
-                self.model = SAM(f'sam_{model_type}.pt')
-            self.use_ultralytics = True
-            self.predictor = None
-        except ImportError:
-            try:
-                if not checkpoint_path:
-                    raise ValueError(
-                        "checkpoint_path required for original SAM implementation"
-                    )
-                self.predictor, _ = model_manager.load_model(
-                    FrameworkType.SAM,
-                    checkpoint_path=checkpoint_path,
-                    device=device,
-                    model_type=model_type
+            if not checkpoint_path:
+                raise ValueError(
+                    "checkpoint_path required for segment-anything SAM implementation"
                 )
-                self.use_ultralytics = False
-                self.model = None
-            except ImportError as e:
-                raise ImportError(
-                    "SAM is required for mask generation. Install with: "
-                    "pip install segment-anything ultralytics"
-                ) from e
+            self.predictor, _ = model_manager.load_model(
+                FrameworkType.SAM,
+                checkpoint_path=checkpoint_path,
+                device=device,
+                model_type=model_type
+            )
+            self.model = None
+        except ImportError as e:
+            raise ImportError(
+                "segment-anything is required for mask generation. Install with: "
+                "uv pip install segment-anything"
+            ) from e
     
     def generate_masks(
         self,
@@ -97,7 +85,7 @@ class SAMMasker:
         
         masks = []
         
-        if not self.use_ultralytics and self.predictor:
+        if self.predictor:
             self.predictor.set_image(image)
         
         for bbox in bboxes:
@@ -122,35 +110,7 @@ class SAMMasker:
         Returns:
             Binary mask array (H, W).
         """
-        if self.use_ultralytics:
-            return self._generate_mask_ultralytics(image, bbox, point_prompts)
-        else:
-            return self._generate_mask_original(image, bbox, point_prompts)
-    
-    def _generate_mask_ultralytics(
-        self,
-        image: np.ndarray,
-        bbox: Union[List[float], np.ndarray],
-        point_prompts: Optional[List[Tuple[int, int]]] = None
-    ) -> np.ndarray:
-        """Generate mask using Ultralytics SAM."""
-        x1, y1, x2, y2 = bbox
-        
-        results = self.model(image, bboxes=[[x1, y1, x2, y2]])
-        
-        if results and len(results[0].masks) > 0:
-            mask = results[0].masks.data[0].cpu().numpy()
-            
-            if mask.shape != image.shape[:2]:
-                mask = cv2.resize(
-                    mask.astype(np.float32),
-                    (image.shape[1], image.shape[0]),
-                    interpolation=cv2.INTER_LINEAR
-                )
-            
-            return (mask > 0.5).astype(np.uint8)
-        else:
-            return np.zeros(image.shape[:2], dtype=np.uint8)
+        return self._generate_mask_original(image, bbox, point_prompts)
     
     def _generate_mask_original(
         self,
@@ -324,11 +284,7 @@ class SAMMasker:
             True if SAM is installed and available.
         """
         try:
-            from ultralytics import SAM
+            from segment_anything import sam_model_registry
             return True
         except ImportError:
-            try:
-                from segment_anything import sam_model_registry
-                return True
-            except ImportError:
-                return False
+            return False

@@ -1,21 +1,23 @@
-# PrimateFace
+# PrimateFace (v1.0.0)
 
-> Cross-species primate face analysis toolkit: detection, 68-point landmarks, and behavioral features for 60+ primate genera.
+> Cross-species primate face analysis resource: 240,241 real images (291,231 verified faces) across 69 primate genera, permissively licensed detection, 68-point landmark, genus, attribute, and 68->48 conversion models, plus derived behavioral kinematics.
 
-PrimateFace is an open-source Python library for automated primate face analysis. It detects primate faces, estimates 68-point facial landmarks (dlib standard), and computes derived features (head pose, kinematics, symmetry, quality) — all from a single `pip install primateface`. Models are hosted on HuggingFace and auto-downloaded on first use.
+PrimateFace v1.0.0 is an open-source Python library and model suite (zero AGPL dependencies) for automated primate face analysis. It detects faces with RF-DETR-M (Apache-2.0), estimates 68-point facial landmarks across MMPose, DeepLabCut 3.0.2, Lightning Pose 2.0, and SLEAP-NN, classifies 69 primate genera with ConvNeXt-Small, converts 68-to-48 landmarks with a 2.6-MB NumPy Procrustes RBF converter, and computes head pose, kinematics, symmetry, and quality features. Models auto-download from Hugging Face with SHA-256 verification.
 
 - Paper: https://www.biorxiv.org/content/10.1101/2025.08.12.669927
-- GitHub: https://github.com/KordingLab/PrimateFace
-- Models: https://huggingface.co/fparodi/primateface-models
-- Dataset: https://huggingface.co/datasets/fparodi/PrimateFace
-- Docs: https://docs.primateface.studio
+- GitHub: https://github.com/KordingLab/PrimateFace (tag `v1.0.0`)
+- Models (HF): https://huggingface.co/fparodi/primateface-models
+- Dataset (HF, gated): https://huggingface.co/datasets/fparodi/PrimateFace
+- Website: https://kordinglab.com/PrimateFace/
+- Docs: https://kordinglab.com/PrimateFace/docs/
+- Tutorials: https://kordinglab.com/PrimateFace/docs/guides/tutorials/
 
 ## Quick Start
 
 ```python
 import primateface
 
-pf = primateface.PrimateFace()            # auto-downloads models
+pf = primateface.PrimateFace()            # RF-DETR-M + HRNetV2-W18 (auto-downloads & verifies SHA-256)
 faces = pf.analyze("monkey.jpg")          # detect + 68-point landmarks
 print(faces[0].head_pose)                 # (yaw, pitch, roll)
 print(faces[0].kinematics)                # 14 geometric features
@@ -25,148 +27,65 @@ PrimateFace.draw(faces, "monkey.jpg", output="result.jpg")
 ## Installation
 
 ```bash
-pip install primateface
-# Also need MMDetection + MMPose for inference:
-pip install openmim
-mim install mmengine mmcv mmdet mmpose
+uv venv --python 3.10 && source .venv/bin/activate
+uv pip install torch torchvision          # match your CUDA version
+uv pip install -e ".[rfdetr]"             # core + Apache-2.0 RF-DETR-M detector
+# Optional MMPose (for 68-point landmark inference):
+uv pip install -U openmim && mim install mmengine==0.10.3 mmcv==2.1.0 mmdet==3.2.0 mmpose==1.3.2
 ```
-
-## Face Object
-
-Each `Face` returned by `pf.analyze()` has:
-
-### Detection (always available)
-- `face.bbox` — `[x1, y1, x2, y2]` bounding box
-- `face.score` — detection confidence (0-1)
-- `face.keypoints` — `(68, 3)` array: `[x, y, confidence]` per landmark
-- `face.crop` — BGR face crop from source image
-
-### Analysis (lazy, computed on first access)
-- `face.head_pose` — `(yaw, pitch, roll)` in degrees
-- `face.kinematics` — dict of 14 features: mouth_aperture, mouth_width, mouth_aspect_ratio, right_eye_aperture, left_eye_aperture, right_brow_height, left_brow_height, face_height, face_width, face_aspect_ratio, jaw_width, nose_length, eye_to_mouth, interocular_distance
-- `face.symmetry` — fluctuating asymmetry score (0 = perfect)
-- `face.region_symmetry` — per-region FA: jaw, eyebrows, eyes, nose, mouth
-- `face.quality` — dict: blur, size, visibility, brightness, score
-- `face.mouth_aperture` — shortcut to kinematics
-- `face.eye_aperture` — `(right, left)` tuple
-- `face.brow_position` — `(right, left)` tuple
-- `face.interocular_distance` — pixels
-
-### Embedding (requires `embedding_model` opt-in)
-- `face.embedding` — 512-d (ArcFace) or 1536-d (MegaDescriptor)
-- `face.verify(other_face)` — `(is_same: bool, distance: float)`
 
 ## Constructor Options
 
 ```python
 pf = primateface.PrimateFace(
     device="cuda:0",              # or "cpu"
-    pose_model="hrnet",           # "hrnet" (38MB, default) or "vitpose" (1.2GB)
+    det_model="rfdetr",           # "rfdetr" (default, RF-DETR-M v1.0.0) or "cascade_rcnn" (legacy v0.1.0)
+    pose_model="hrnet",           # "hrnet" (41 MB), "rtmpose" (62 MB, fastest), or "vitpose" (1.23 GB, best)
     embedding_model="arcface",    # None (default), "arcface", or "megadescriptor"
     det_threshold=0.5,
     nms_threshold=0.3,
 )
 ```
 
-## Visualization
+## Face Object & Analysis
 
-```python
-PrimateFace.draw(faces, image, output="result.jpg",
-    draw_keypoints=True, draw_skeleton=True, draw_bbox=True, show_pose=False)
-```
+- Detection: `face.bbox`, `face.score`, `face.keypoints` `(68, 3)`, `face.crop`
+- Lazy analysis: `face.head_pose`, `face.kinematics` (14 IOD-normalized features), `face.symmetry`, `face.region_symmetry`, `face.quality`, `face.mouth_aperture`, `face.eye_aperture`, `face.brow_position`, `face.interocular_distance`
+- Optional embeddings: `face.embedding`, `face.verify(other_face)`
+- Data I/O (`primateface.io`): `to_csv`, `to_coco_json`, `to_dlc_csv`, `to_dlc_h5`, `to_sleap`, `to_nwb`, `to_dataframe`, `from_coco_json`, `from_dlc`, `from_sleap`, `from_nwb`
 
-`show_pose=True` draws RGB axis arrows (X=red, Y=green, Z=blue) from nose tip.
-
-## Data Export (primateface.io)
-
-```python
-from primateface.io import to_csv, to_coco_json, to_dlc_csv, to_sleap, to_nwb, to_dataframe
-from primateface.io import from_coco_json, from_dlc, from_sleap, from_nwb
-
-to_csv(faces, "results.csv")                    # flat CSV with all features
-to_coco_json(faces, "results.json")             # COCO keypoints format
-to_dlc_csv(faces, "results_dlc.csv")            # DeepLabCut / Lightning Pose format
-to_sleap(faces, "results.slp")                  # SLEAP format (requires sleap-io)
-to_nwb(faces, "results.nwb")                    # NWB with ndx-pose (requires pynwb)
-df = to_dataframe(faces)                        # pandas DataFrame (239 columns)
-```
-
-## CLI
+## CLI & Demos
 
 ```bash
-primateface analyze image.jpg                    # detect + print results
-primateface analyze image.jpg -o result.jpg      # save visualization
-primateface analyze ./images/ -o ./results/      # batch directory
-primateface models list                          # show available models
+primateface analyze image.jpg -o result.jpg
+primateface models list
+python demos/download_models.py --include-vitpose ./models
+python demos/classify_genus.py crop.jpg --checkpoint primateface_genus_convnext_s_v1.0.0.pth
+python demos/train_attribute_heads.py train --features feats.npy --labels labels.parquet --out-dir ./attr_out
+python landmark-converter/convert_coco_68to48.py --model-path primateface_68to48_procrustes_krr_v1.0.0.npz \
+    --coco-json preds_68.json --image-dir ./images --output-dir ./out_48
 ```
 
-## Analysis Module
+## Shipped v1.0.0 Models (Hugging Face `fparodi/primateface-models`)
 
-```python
-from primateface.analysis.kinematics import extract_kinematics, extract_timeseries, detect_lip_smack
-from primateface.analysis.symmetry import facial_symmetry, per_region_symmetry
-from primateface.analysis.head_pose import estimate_head_pose
-from primateface.analysis.quality import face_quality
-from primateface.analysis.utils import interocular_distance, get_eye_centers
-```
+| Model | Task | Framework | Performance | License |
+|---|---|---|---|---|
+| `primateface_rfdetr_m_v1.0.0.pth` | Face detection | RF-DETR | AP 0.670 / AP@0.50 0.961 | Apache-2.0 |
+| `primateface_vitpose_l_v1.0.0.pth` | 68-pt landmarks | MMPose | 0.58% median NME | Apache-2.0 |
+| `primateface_rtmpose_m_v1.0.0.pth` | 68-pt landmarks | MMPose | 0.71% median NME | Apache-2.0 |
+| `primateface_hrnet_w18_v1.0.0.pth` | 68-pt landmarks | MMPose | 0.85% median NME | Apache-2.0 |
+| `dlc3_rtmpose_m_v1.0.0.pt` | 68-pt landmarks | DeepLabCut 3.0.2 | 0.62% median NME | Apache-2.0 / LGPL-3.0 |
+| `lp2_resnet18_v1.0.0.ckpt` | 68-pt landmarks | Lightning Pose 2.0 | 0.85% median NME | MIT |
+| `sleap_convnext_tiny_v1.0.0.ckpt` | 68-pt landmarks | SLEAP-NN | 1.09% median NME | BSD-3-Clause |
+| `primateface_genus_convnext_s_v1.0.0.pth` | 69-genus classifier | PyTorch / torchvision | 96.0% Top-1 (97.6% indep-ID) | BSD-3-Clause |
+| `primateface_68to48_procrustes_krr_v1.0.0.npz` | 68->48 conversion | NumPy-only (2.6 MB) | 2.86-2.88% IOD (~1.3 ms CPU) | MIT |
 
-- `extract_kinematics(keypoints_68x2)` — 14 named features, normalized by IOD
-- `extract_timeseries(keypoints_sequence, fps)` — DataFrame with per-frame features
-- `detect_lip_smack(timeseries, fps)` — bandpass filter (3-8 Hz) on mouth aperture
-
-## Models (HuggingFace)
-
-Hosted at `fparodi/primateface-models`:
-
-| Model | Task | Size |
-|-------|------|------|
-| Cascade R-CNN R101-FPN | Face detection | 340 MB |
-| HRNetV2-W18-DARK | 68-point pose (default) | 38 MB |
-| ViTPose-Base | 68-point pose (alternative) | 1.2 GB |
-
-## Keypoint Format
-
-68-point dlib standard (COCO format: `[x, y, visibility] * 68`):
-- Jaw: 0-16 (17 points)
-- Right eyebrow: 17-21, Left eyebrow: 22-26
-- Nose bridge: 27-30, Nose base: 31-35
-- Right eye: 36-41, Left eye: 42-47
-- Outer mouth: 48-59, Inner mouth: 60-67
-
-All kinematic features are normalized by interocular distance (IOD).
-
-## Tutorials (Jupyter Notebooks)
+## Curated Notebooks (`demos/notebooks/`)
 
 | Notebook | Description |
-|----------|-------------|
-| quickstart | 3-line API demo |
-| lemur_video_timestamping | Face detection in video for behavioral coding |
-| macaque_face_recognition | ArcFace vs MegaDescriptor vs DINOv2 benchmark |
-| howler_vocal_motor_coupling | Facial kinematics correlated with vocalizations |
-| macaque_gaze_following | Gaze-following with Gazelle model |
-| landmark_demographics | Age/sex prediction from landmarks (mandrill + chimp) |
-| facial_action_discovery | Unsupervised action discovery (wavelets + UMAP + watershed) |
-
-## Package Structure
-
-```
-primateface/
-    __init__.py          # PrimateFace, Face, io, __version__
-    core.py              # PrimateFace class
-    face.py              # Face dataclass with lazy analysis
-    io.py                # CSV, COCO, DLC, SLEAP, NWB export/import
-    cli.py               # CLI entry point
-    analysis/            # Landmark-derived features
-        kinematics.py    # 14 geometric measurements
-        symmetry.py      # Fluctuating asymmetry
-        head_pose.py     # Yaw/pitch/roll via solvePnP
-        quality.py       # Blur, visibility, composite score
-        constants.py     # Landmark indices, symmetric pairs
-    _processor.py        # MMDetection + MMPose inference
-    _model_registry.py   # HuggingFace model metadata
-    _model_manager.py    # Auto-download orchestration
-    _embedding.py        # ArcFace + MegaDescriptor backends
-    _constants.py        # Detection thresholds, primate genera
-    _viz.py              # OpenCV visualization
-    _smooth.py           # Temporal smoothing
-```
+|---|---|
+| `quickstart.ipynb` | 3-line API, `Face` object, visualization, multi-framework export |
+| `lemur_video_timestamping.ipynb` | Face detection and presence intervals in primate video |
+| `macaque_face_recognition.ipynb` | Landmark alignment and embedding-based individual identification |
+| `howler_vocal_motor_coupling.ipynb` | Facial kinematics synchronized with field audio |
+| `dyadic_facial_interaction.ipynb` | Multi-individual proximity, facing geometry, and turn-taking |

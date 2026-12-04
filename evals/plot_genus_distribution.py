@@ -140,9 +140,16 @@ def plot_distribution(df: Optional[pl.DataFrame], color_map: Dict[str, Any], out
 
 def main() -> None:
     """Main execution pipeline."""
-    df = load_and_prepare_data(COUNT_CSV, LABEL_CSV)
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Plot primate genus and superfamily sample distribution")
+    parser.add_argument("--count-csv", type=Path, default=COUNT_CSV, help="CSV with genus and count columns")
+    parser.add_argument("--label-csv", type=Path, default=LABEL_CSV, help="CSV mapping Genus to Superfamily")
+    parser.add_argument("--output", type=Path, default=OUTPUT_SVG, help="Output SVG plot path")
+    args = parser.parse_args()
+
+    df = load_and_prepare_data(args.count_csv, args.label_csv)
     if df is not None:
-        # Hard-code the color map to match visualize_eval_results.py output using indices from the tab20 color reference chart.
         cmap = plt.get_cmap("tab20")
         color_map = {
             "lemuroidea": cmap.colors[0],
@@ -151,10 +158,10 @@ def main() -> None:
             "ceboidea": cmap.colors[12],
             "cercopithecoidea": cmap.colors[8],
             "hominoidea": cmap.colors[19],
-            "unknown": DEFAULT_COLOR
+            "unknown": DEFAULT_COLOR,
         }
-        plot_distribution(df, color_map, OUTPUT_SVG)
-    
+        plot_distribution(df, color_map, args.output)
+
     print("\nScript finished.")
 
 

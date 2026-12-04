@@ -2,33 +2,33 @@
 
 Comprehensive evaluation tools for pose estimation models across multiple frameworks.
 
-To evaluate PrimateFace, we trained face detection models in Ultralytics and mmdetection, and face pose estimation models in MMPose, DeepLabCut, and SLEAP.
+To evaluate PrimateFace, we trained face detection models in RF-DETR and MMDetection, and 68-point facial landmark models across four open-source pose frameworks: MMPose, DeepLabCut 3.0.2, Lightning Pose 2.0, and SLEAP-NN.
 
-We evaluated the detection models using mean average precision (mAP) and the pose estimation models using normalized mean error (NME).
+We evaluated detection models using COCO average precision (AP@0.50:0.95, AP@0.50, AP@0.75) and landmark models using visible-landmark normalized mean error (NME, % of face size).
 
-This directory contains the code for evaluating the models as well as for training [DeepLabCut](dlc/README.md) and [SLEAP](sleap/README.md) models from COCO-formatted data.
+This directory contains evaluation scripts and training recipes for [DeepLabCut 3.0.2](dlc/README.md), [Lightning Pose 2.0](lightning_pose/README.md), and [SLEAP-NN](sleap/README.md) from COCO-formatted data, plus an off-the-shelf human-detector baseline scorer (`score_scrfd_canonical_test.py`).
 
 ## Overview
 
-The `evals/` directory provides minimal code for:
-- Training pose estimation models (DeepLabCut, SLEAP)
-- Evaluating model performance with standard metrics (NME, mAP)
+The `evals/` directory provides code for:
+- Training 68-point pose models across DeepLabCut 3.0.2, Lightning Pose 2.0, and SLEAP-NN (MMPose configs live in `configs/release_v1.0.0/`)
+- Evaluating detection and landmark performance with standard metrics (COCO AP, visible-landmark NME)
 
-    
 ## Module Structure
 
 ```
 evals/
-├── core/                  # Core utilities
-│   ├── metrics.py        # Evaluation metrics (NME, PCK, OKS)
-│   ├── models.py         # Model loading and management
-│   └── visualization.py  # Plotting and visualization
-├── constants.py          # Configuration and defaults
-├── dlc/                  # DeepLabCut-specific scripts
-├── sleap/                # SLEAP-specific scripts
-├── compare_det_models.py # Detection model comparison
-├── compare_pose_models.py # Pose model comparison
-└── eval_genera.py        # Per-genus evaluation
+├── core/                         # Core utilities (metrics, models, visualization)
+├── constants.py                  # Configuration and defaults
+├── dlc/                          # DeepLabCut 3.0.2 COCO training & NME evaluation
+├── lightning_pose/               # Lightning Pose 2.0 training & subpixel NME evaluation
+├── sleap/                        # SLEAP-NN COCO training & NME evaluation
+├── compare_det_models.py         # Detection model comparison
+├── compare_pose_models.py        # Pose model qualitative grid comparison
+├── eval_genera.py                # Per-genus quantitative evaluation
+├── score_scrfd_canonical_test.py # Off-the-shelf human face detector (SCRFD-10G) scorer
+├── plot_genus_distribution.py    # Genus & superfamily distribution plots
+└── visualize_eval_results.py     # Metric summary visualizations
 ```
 
 ## Quick Start
@@ -126,30 +126,26 @@ additional_params:
   kpt_thr: 0.3
 ``` -->
 
-<!-- ## Model Zoo
+## Canonical v1.0.0 Model Zoo Benchmarks
 
-Pre-trained models are available on [Hugging Face](https://huggingface.co/primateface):
+Pretrained `v1.0.0` models are hosted on [Hugging Face (`fparodi/primateface-models`)](https://huggingface.co/fparodi/primateface-models):
 
-| Model | Framework | Dataset | mAP/NME | Download |
-|-------|-----------|---------|---------|----------|
-| PF-Cascade-RCNN | MMDetection | PrimateFace | TBD | [Link]() |
-| PF-HRNet | MMPose | PrimateFace | TBD | [Link]() |
-| PF-ViTPose | MMPose | PrimateFace | TBD | [Link]() | -->
+| Model (`v1.0.0`) | Framework | Split | Metric |
+|---|---|---|---|
+| `primateface_rfdetr_m_v1.0.0.pth` | RF-DETR | `det_test` (*n* = 23,897) | AP 0.670 / AP@0.50 0.961 |
+| `primateface_vitpose_l_v1.0.0.pth` | MMPose | `pose_test` (*n* = 15,814) | 0.58% median NME |
+| `dlc3_rtmpose_m_v1.0.0.pt` | DeepLabCut 3.0.2 | `pose_test` (*n* = 15,814) | 0.62% median NME |
+| `primateface_rtmpose_m_v1.0.0.pth` | MMPose | `pose_test` (*n* = 15,814) | 0.71% median NME |
+| `primateface_hrnet_w18_v1.0.0.pth` | MMPose | `pose_test` (*n* = 15,814) | 0.85% median NME |
+| `lp2_resnet18_v1.0.0.ckpt` | Lightning Pose 2.0 | `pose_test` (*n* = 15,814) | 0.85% median NME |
+| `sleap_convnext_tiny_v1.0.0.ckpt` | SLEAP-NN | `pose_test` (*n* = 15,814) | 1.09% median NME |
 
 ## Testing
 
 Run the test suite:
 
 ```bash
-# All tests
-python -m pytest evals/ -v
-
-# Specific test modules
-python -m pytest evals/test_metrics.py -v
-python -m pytest evals/test_visualization.py -v
-
-# With coverage
-python -m pytest evals/ --cov=evals --cov-report=html
+python -m pytest evals/test_evals.py -v
 ```
 
 ## Best Practices

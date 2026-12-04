@@ -195,7 +195,7 @@ class TestModelRegistry(unittest.TestCase):
     def test_all_entries_valid_task(self):
         """All entries should have a valid task."""
         from primateface._model_registry import MODEL_ENTRIES
-        valid_tasks = {"detection", "pose"}
+        valid_tasks = {"detection", "pose", "classification", "conversion"}
         for entry in MODEL_ENTRIES:
             self.assertIn(entry.task, valid_tasks)
 
@@ -207,10 +207,16 @@ class TestModelRegistry(unittest.TestCase):
             self.assertIn(entry.file_type, valid_types)
 
     def test_det_pose_partition(self):
-        """DET_FILES + POSE_FILES should cover all files."""
-        from primateface._model_registry import DET_FILES, POSE_FILES, LOCAL_FILENAMES
+        """DET_FILES + POSE_FILES + CLASSIFICATION_FILES + CONVERSION_FILES should cover all files."""
+        from primateface._model_registry import (
+            DET_FILES,
+            POSE_FILES,
+            CLASSIFICATION_FILES,
+            CONVERSION_FILES,
+            LOCAL_FILENAMES,
+        )
         self.assertEqual(
-            sorted(DET_FILES + POSE_FILES),
+            sorted(DET_FILES + POSE_FILES + CLASSIFICATION_FILES + CONVERSION_FILES),
             sorted(LOCAL_FILENAMES),
         )
 
@@ -224,13 +230,24 @@ class TestModelRegistry(unittest.TestCase):
         """get_model_entry should return the correct entry."""
         from primateface._model_registry import get_model_entry
         det_ckpt = get_model_entry("detection", "checkpoint")
-        self.assertEqual(det_ckpt.local_name, "mmdet_checkpoint.pth")
+        self.assertEqual(det_ckpt.local_name, "primateface_rfdetr_m_v1.0.0.pth")
+        self.assertIsNotNone(det_ckpt.sha256)
 
         pose_cfg = get_model_entry("pose", "config")
         self.assertEqual(pose_cfg.local_name, "mmpose_config.py")
 
+        rtm_ckpt = get_model_entry("pose", "checkpoint", "rtmpose")
+        self.assertEqual(rtm_ckpt.local_name, "rtmpose_checkpoint.pth")
+
         with self.assertRaises(KeyError):
             get_model_entry("gaze", "checkpoint")
+
+    def test_primate_genera_v1_clean(self):
+        """PRIMATE_GENERA should contain 69 v1.0.0 genera with no Pseudopotto."""
+        from primateface._constants import PRIMATE_GENERA
+        self.assertEqual(len(PRIMATE_GENERA), 69)
+        self.assertEqual(PRIMATE_GENERA, sorted(PRIMATE_GENERA))
+        self.assertNotIn("Pseudopotto", PRIMATE_GENERA)
 
 
 def create_dummy_instances():

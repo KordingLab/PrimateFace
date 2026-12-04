@@ -1,7 +1,7 @@
 """Model management for multiple detection and pose frameworks.
 
 This module provides a unified interface for loading and caching models
-from different frameworks including MMDetection, MMPose, Ultralytics,
+from different frameworks including RF-DETR, MMDetection, MMPose,
 DeepLabCut, and SLEAP.
 """
 
@@ -14,9 +14,9 @@ import torch
 
 class FrameworkType(Enum):
     """Supported model frameworks."""
+    RFDETR = "rfdetr"
     MMDET = "mmdet"
     MMPOSE = "mmpose"
-    ULTRALYTICS = "ultralytics"
     SAM = "sam"
     # Planned for future releases:
     # DEEPLABCUT = "deeplabcut"
@@ -117,16 +117,12 @@ class ModelManager:
             ImportError: If framework not installed.
             ValueError: If framework not supported.
         """
-        if framework == FrameworkType.MMDET:
+        if framework == FrameworkType.RFDETR:
+            return self._load_rfdetr(checkpoint_path, device, **kwargs)
+        elif framework == FrameworkType.MMDET:
             return self._load_mmdet(config_path, checkpoint_path, device, **kwargs)
         elif framework == FrameworkType.MMPOSE:
             return self._load_mmpose(config_path, checkpoint_path, device, **kwargs)
-        elif framework == FrameworkType.ULTRALYTICS:
-            return self._load_ultralytics(checkpoint_path, device, **kwargs)
-        elif framework == FrameworkType.DEEPLABCUT:
-            return self._load_deeplabcut(config_path, checkpoint_path, device, **kwargs)
-        elif framework == FrameworkType.SLEAP:
-            return self._load_sleap(checkpoint_path, device, **kwargs)
         elif framework == FrameworkType.SAM:
             return self._load_sam(checkpoint_path, device, **kwargs)
         else:
@@ -190,35 +186,36 @@ class ModelManager:
             
         return model, metadata
     
-    def _load_ultralytics(
+    def _load_rfdetr(
         self,
         checkpoint_path: str,
         device: str,
         **kwargs
     ) -> Tuple[Any, Dict]:
-        """Load Ultralytics YOLO model."""
+        """Load Apache-2.0 RF-DETR-M face detector."""
         try:
-            from ultralytics import YOLO
+            from rfdetr import RFDETRMedium
         except ImportError as e:
             raise ImportError(
-                "Ultralytics not installed. Install with: "
-                "pip install ultralytics"
+                "rfdetr not installed. Install with: uv pip install rfdetr"
             ) from e
-        
-        model = YOLO(checkpoint_path)
-        model.to(device)
-        
-        task = kwargs.get("task", "detect")
+
+        resolution = int(kwargs.get("resolution", 960))
+        num_classes = int(kwargs.get("num_classes", 1))
+        rfdetr_dev = "cuda" if str(device).startswith("cuda") else str(device)
+        model = RFDETRMedium(
+            pretrain_weights=str(checkpoint_path),
+            resolution=resolution,
+            positional_encoding_size=resolution // 16,
+            num_classes=num_classes,
+            device=rfdetr_dev,
+        )
         metadata = {
-            "framework": "ultralytics",
-            "task": task,
-            "names": model.names if hasattr(model, "names") else None
+            "framework": "rfdetr",
+            "resolution": resolution,
+            "num_classes": num_classes,
+            "classes": ["primate_face"],
         }
-        
-        if task == "pose" and hasattr(model, "model") and hasattr(model.model, "kpt_shape"):
-            n_kpts, _ = model.model.kpt_shape
-            metadata["num_keypoints"] = n_kpts
-        
         return model, metadata
     
     def _load_deeplabcut(

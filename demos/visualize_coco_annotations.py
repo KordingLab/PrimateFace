@@ -24,26 +24,15 @@ import matplotlib.patches as patches
 import matplotlib.pyplot as plt
 from PIL import Image
 
-try:
-    from .constants import (
-        BBOX_COLOR_HEX,
-        BBOX_LINE_THICKNESS_MPL,
-        DEFAULT_FIG_DPI,
-        KEYPOINT_COLOR_HEX,
-        KEYPOINT_SIZE_MPL,
-        LINE_THICKNESS_MPL,
-        SKELETON_COLOR_HEX,
-    )
-except ImportError:
-    from constants import (
-        BBOX_COLOR_HEX,
-        BBOX_LINE_THICKNESS_MPL,
-        DEFAULT_FIG_DPI,
-        KEYPOINT_COLOR_HEX,
-        KEYPOINT_SIZE_MPL,
-        LINE_THICKNESS_MPL,
-        SKELETON_COLOR_HEX,
-    )
+from primateface._constants import (
+    BBOX_COLOR_HEX,
+    BBOX_LINE_THICKNESS_MPL,
+    DEFAULT_FIG_DPI,
+    KEYPOINT_COLOR_HEX,
+    KEYPOINT_SIZE_MPL,
+    LINE_THICKNESS_MPL,
+    SKELETON_COLOR_HEX,
+)
 
 def load_coco_data(
     coco_file_path: str

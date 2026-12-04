@@ -18,7 +18,7 @@ def check_environment(require_packages: Optional[List[str]] = None) -> Dict[str,
 
     Args:
         require_packages: Optional list of package names to verify
-            (e.g., ["mmdet", "mmpose", "gazelle"]).
+            (e.g., ["rfdetr", "mmdet", "mmpose"]).
 
     Returns:
         Dict with keys: python, torch, cuda, device, gpu_name, and

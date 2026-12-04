@@ -1,7 +1,7 @@
 # GUI Module - Interactive Pseudo-Labeling and Refinement
 
 Generate and refine annotations for primate face analysis. Core functionality:
-- Multi-framework detection (MMDetection, Ultralytics)
+- Multi-framework detection (RF-DETR default Apache-2.0, MMDetection)
 - Pose estimation with flexible skeletons
 - SAM-based mask refinement
 - Interactive annotation GUI
@@ -15,8 +15,8 @@ Generate and refine annotations for primate face analysis. Core functionality:
 # Core dependencies
 uv pip install -e ".[gui]"
 
-# Optional: SAM support
-pip install segment-anything ultralytics
+# Optional: SAM support (permissively licensed; no AGPL packages required)
+pip install segment-anything
 ```
 
 ## Core Usage
@@ -75,9 +75,9 @@ For now, you can:
 
 | Framework | Detection | Pose | Use Case |
 |-----------|-----------|------|-------|
-| `mmdet` | ✓ | | **Recommended** |
-| `mmpose` | | ✓ | **Recommended** |
-| `ultralytics` | ✓ | ✓ | Real-time |
+| `rfdetr` | ✓ | | **Default** (Apache-2.0, fast & accurate) |
+| `mmdet` | ✓ | | Legacy MMDetection comparator |
+| `mmpose` | | ✓ | **Default** (`ViTPose-L`, `HRNetV2-W18`, `RTMPose-M`) |
 
 ## Processing Modes
 
@@ -168,6 +168,6 @@ python -m gui.pseudolabel generate \
 
 ## Documentation
 
-- **[API Reference](../docs/api/gui.md)** - Detailed API documentation
-- **[User Guide](../docs/user-guide/core-workflows/gui.md)** - Complete workflow guide
-- **[Main Documentation](https://docs.primateface.studio)** - PrimateFace documentation
+- **[Pseudo-Labeling & DINOv2 Guide](../docs/guides/annotation-and-selection.md)** - Complete workflow guide
+- **[Python API & CLI Reference](../docs/reference/api.md)** - Core API documentation
+- **[Main Documentation](https://kordinglab.com/PrimateFace/docs/)** - PrimateFace documentation

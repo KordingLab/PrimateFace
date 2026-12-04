@@ -50,4 +50,4 @@ Install [SLEAP](https://sleap.ai/installation.html) following their installation
 - **Automatic Conversion**: Seamlessly converts COCO annotations to SLEAP format
 - **Data Caching**: Preprocessed data cached for efficient re-training
 - **Flexible Architecture**: Choose from multiple model architectures and training strategies
-- **GPU Support**: Optimized for CUDA-enabled TensorFlow
+- **GPU Support**: Optimized for CUDA-enabled PyTorch via SLEAP-NN (`sleap_convnext_tiny_v1.0.0.ckpt`, 1.09% median NME on `pose_test`)
