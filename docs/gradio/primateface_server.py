@@ -98,8 +98,11 @@ if __name__ == "__main__":
         try:
             from pyngrok import ngrok, conf
             
-            NGROK_AUTH_TOKEN = "2zexJKab0Kkgwm1gGTzmQyYbJ7O_5f96fqyTznhWdwYB3fHgJ"
-            conf.get_default().auth_token = NGROK_AUTH_TOKEN
+            # Token comes from the environment, never the source:
+            #   export NGROK_AUTHTOKEN=...   (or: ngrok config add-authtoken ...)
+            NGROK_AUTH_TOKEN = os.environ.get("NGROK_AUTHTOKEN")
+            if NGROK_AUTH_TOKEN:
+                conf.get_default().auth_token = NGROK_AUTH_TOKEN
             
             # Create tunnel
             public_url = ngrok.connect(7860, "http").public_url
