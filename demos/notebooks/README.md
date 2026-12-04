@@ -1,25 +1,30 @@
-# PrimateFace Tutorial Notebooks
+# PrimateFace v1.0.0 Tutorial Notebooks
 
-Local Jupyter notebooks for the applications in the PrimateFace [paper](https://www.biorxiv.org/content/10.1101/2025.08.12.669927). Models auto-download from [Hugging Face](https://huggingface.co/fparodi/primateface-models) on first run.
+8 self-contained notebooks runnable in **Google Colab** (zero-compile Python 3.12 bootstrap included in Cell 1) or locally via JupyterLab.
 
-| Notebook | Description |
-|----------|-------------|
-| [`quickstart.ipynb`](quickstart.ipynb) | Quick Start: 3-line API, Face object, visualization, export |
-| [`lemur_video_timestamping.ipynb`](lemur_video_timestamping.ipynb) | Detect and timestamp primate faces in video for behavioral coding (BORIS export) |
-| [`macaque_face_recognition.ipynb`](macaque_face_recognition.ipynb) | Closed-set face recognition pipeline: detection, alignment, ArcFace / MegaDescriptor / DINOv2 embeddings |
-| [`howler_vocal_motor_coupling.ipynb`](howler_vocal_motor_coupling.ipynb) | Correlate facial kinematics (mouth aperture) with vocalizations via cross-correlation and SVR |
-| [`dyadic_facial_interaction.ipynb`](dyadic_facial_interaction.ipynb) | Dyadic & multi-individual facial interaction workflow: proximity, coarse mutual facing, and mouth-aperture turn-taking |
+## Simple Starters
 
-## Prerequisites
+| Notebook | Workflow | Runtime | Colab |
+|---|---|---|---|
+| `quickstart.ipynb` | 3-line API, 68 landmarks, 3D pose, `HRNet` vs `RTMPose`, CSV/COCO/DLC/SLEAP/NWB export | CPU / T4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KordingLab/PrimateFace/blob/main/demos/notebooks/quickstart.ipynb) |
+| `genus_classification.ipynb` | `RF-DETR-M` + calibrated `ConvNeXt-Small` 69-genus + selective abstention (**zero MMPose**) | CPU / T4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KordingLab/PrimateFace/blob/main/demos/notebooks/genus_classification.ipynb) |
+| `landmark_conversion_68_48.ipynb` | Pure-NumPy `68 ↔ 48` Procrustes RBF converter (~1 ms/face), 104-landmark table & kinematics | **CPU only** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KordingLab/PrimateFace/blob/main/demos/notebooks/landmark_conversion_68_48.ipynb) |
+| `batch_video_and_export.ipynb` | Folder & video tracking with `MedianSavgolSmoother`, quality filter, explicit gaps, CSV/DLC/COCO | T4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KordingLab/PrimateFace/blob/main/demos/notebooks/batch_video_and_export.ipynb) |
 
-- Python 3.10+ (`>=3.9`) with PyTorch and CUDA (see the root [README](../../README.md))
-- `uv pip install -e ".[rfdetr]"` for Apache-2.0 RF-DETR-M face detection; for local 68-point MMPose landmarks, follow the MMPose setup steps in [`demos/README.md`](../README.md)
+## Research Workflows
 
-## Manual Model Download
+| Notebook | Workflow | Runtime | Colab |
+|---|---|---|---|
+| `lemur_video_timestamping.ipynb` | Pure `RF-DETR-M` video detection, threshold sweep, IoU tracking, presence timeline & **BORIS v7.0** export | CPU / T4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KordingLab/PrimateFace/blob/main/demos/notebooks/lemur_video_timestamping.ipynb) |
+| `howler_vocal_motor_coupling.ipynb` | Wild *Alouatta* 3-pair mouth aperture vs 150–1,200 Hz howl envelope + 500-shift circular-shift null & controls | T4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KordingLab/PrimateFace/blob/main/demos/notebooks/howler_vocal_motor_coupling.ipynb) |
+| `macaque_face_recognition.ipynb` | Temporally disjoint individual recognition: raw vs 2-pt Umeyama eye alignment (ArcFace, MegaDescriptor, DINOv2) | T4 GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KordingLab/PrimateFace/blob/main/demos/notebooks/macaque_face_recognition.ipynb) |
+| `dyadic_facial_interaction.ipynb` | Inter-face proximity, rectified mutual facing, and lagged mouth-aperture turn-taking + circular-shift null | **CPU only** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KordingLab/PrimateFace/blob/main/demos/notebooks/dyadic_facial_interaction.ipynb) |
 
-```python
-from pathlib import Path
-from notebook_utils import download_models_hf
+## Local Setup
 
-download_models_hf(Path("../"))  # saves checkpoints to demos/
+```bash
+uv pip install -e ".[rfdetr,dev]"
+jupyter lab demos/notebooks/
 ```
+
+For local MMPose setup (needed for 68-point landmark notebooks), see [../README.md](../README.md) or the [Installation Guide](https://kordinglab.com/PrimateFace/docs/getting-started/installation/). Each notebook selectively downloads only the SHA-256-verified `v1.0.0` weights it needs via `notebook_utils.download_models_hf(...)`.

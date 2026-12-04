@@ -38,8 +38,10 @@ pf = primateface.PrimateFace()
 faces = pf.analyze("demos/ateles_000003.jpeg")
 ```
 
+*(Full 68-point landmark inference via `PrimateFace()` requires MMPose — see [demos/README.md](demos/README.md) or launch any zero-setup [Google Colab notebook](https://kordinglab.com/PrimateFace/docs/guides/tutorials/). Detection, 69-genus classification, and `68 ↔ 48` conversion run without MMPose.)*
+
 - Browse the [Hugging Face Dataset](https://huggingface.co/datasets/fparodi/PrimateFace) for annotations, provenance metadata, and Tier-1 images.
-- Run the [tutorial notebooks](demos/notebooks/) (or in [Google Colab](https://kordinglab.com/PrimateFace/docs/guides/tutorials/)).
+- Run the **8 self-contained [tutorial notebooks](demos/notebooks/)** locally or in [Google Colab](https://kordinglab.com/PrimateFace/docs/guides/tutorials/).
 - Download pretrained v1.0.0 weights locally with `python demos/download_models.py` (SHA-256 verified).
 
 ## Repository Structure
@@ -47,7 +49,7 @@ faces = pf.analyze("demos/ateles_000003.jpeg")
 ```
 configs/release_v1.0.0/  # MMPose v1.0.0 configs (ViTPose-L, RTMPose-M, HRNetV2-W18)
 dataset/                 # Dataset overview, two-tier access notes, and citation
-demos/                   # CLI demos, model downloader, genus/attribute scripts, and 5 notebooks
+demos/                   # CLI demos, model downloader, genus/attribute scripts, and 8 notebooks
 dinov2/                  # DINOv2 feature extraction and visualization
 docs/                    # Documentation source
 evals/                   # Model evaluation across frameworks & datasets
@@ -101,11 +103,14 @@ Individual optional extras: `rfdetr` (Apache-2.0 RF-DETR-M detector), `dinov2` (
 
 | Tutorial | Description |
 |----------|-------------|
-| [`quickstart`](demos/notebooks/quickstart.ipynb) | **Start here** — 3-line API, Face object, visualization, export |
-| [`lemur_video_timestamping`](demos/notebooks/lemur_video_timestamping.ipynb) | Detect and timestamp primate faces in video (illustrative frame-presence) |
-| [`macaque_face_recognition`](demos/notebooks/macaque_face_recognition.ipynb) | Face recognition alignment: ArcFace vs MegaDescriptor vs DINOv2 |
-| [`howler_vocal_motor_coupling`](demos/notebooks/howler_vocal_motor_coupling.ipynb) | Correlate facial kinematics with vocalizations |
-| [`dyadic_facial_interaction`](demos/notebooks/dyadic_facial_interaction.ipynb) | Dyadic & multi-individual facial interaction workflow (proximity, mutual facing, turn-taking) |
+| [`quickstart`](demos/notebooks/quickstart.ipynb) | **Start here** — 3-line API, 68 landmarks, 3D pose, `HRNet` vs `RTMPose`, CSV/COCO/DLC/SLEAP/NWB export |
+| [`genus_classification`](demos/notebooks/genus_classification.ipynb) | Detect faces (`RF-DETR-M`) & classify **69 genera** (`ConvNeXt-Small`) with selective abstention (zero MMPose) |
+| [`landmark_conversion_68_48`](demos/notebooks/landmark_conversion_68_48.ipynb) | Pure-NumPy `68 ↔ 48` Procrustes RBF converter (~1 ms/face), 104-landmark table & kinematics (CPU only) |
+| [`batch_video_and_export`](demos/notebooks/batch_video_and_export.ipynb) | Batch photo/video tracking with `MedianSavgolSmoother`, quality filtering & explicit blank gaps |
+| [`lemur_video_timestamping`](demos/notebooks/lemur_video_timestamping.ipynb) | Pure `RF-DETR-M` video detection, IoU tracking, presence timelines & **BORIS v7.0** export (zero MMPose) |
+| [`howler_vocal_motor_coupling`](demos/notebooks/howler_vocal_motor_coupling.ipynb) | Wild *Alouatta* mouth-aperture kinematics vs 150–1,200 Hz howl envelope + circular-shift null & controls |
+| [`macaque_face_recognition`](demos/notebooks/macaque_face_recognition.ipynb) | Temporally disjoint individual recognition: raw vs 2-pt Umeyama eye alignment (ArcFace, MegaDescriptor, DINOv2) |
+| [`dyadic_facial_interaction`](demos/notebooks/dyadic_facial_interaction.ipynb) | Dyadic proximity, rectified mutual facing & lagged mouth-aperture turn-taking + circular-shift null (CPU only) |
 
 ## Citation
 

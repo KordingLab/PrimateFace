@@ -24,6 +24,13 @@ Example:
 """
 
 import argparse
+import importlib
+import importlib.abc
+import importlib.machinery
+import importlib.util
+import os
+import sys
+import types
 import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
@@ -41,6 +48,67 @@ import numpy as np
 import torch
 from PIL import Image
 from tqdm import tqdm
+
+
+def _enable_mmpose_lite_compat() -> None:
+    """Allow MMPose top-down models (HRNet, RTMPose, ViTPose) to load with pure-Python mmcv-lite.
+
+    None of the PrimateFace v1.0.0 pose backbones invoke compiled ``mmcv._ext`` C++/CUDA
+    operators, yet MMPose eagerly imports ``mmcv.ops`` for unused heads (e.g. EDPoseHead).
+    When ``mmcv-lite`` is installed (no ``mmcv._ext``), this registers a lightweight
+    import shim for ``mmcv.ops.*`` and guards ``mmpretrain.models.multimodal`` against
+    ``transformers>=5`` breaking ``VisionTransformer`` registration.
+    """
+    if importlib.util.find_spec("mmcv") is None:
+        return
+    if importlib.util.find_spec("mmcv._ext") is None:
+        class _MMCVOpsShim(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+            def find_spec(self, fullname: str, path: Any = None, target: Any = None) -> Any:
+                if fullname == "mmcv.ops" or fullname.startswith("mmcv.ops."):
+                    return importlib.machinery.ModuleSpec(
+                        fullname, self, is_package=(fullname == "mmcv.ops")
+                    )
+                return None
+
+            def create_module(self, spec: Any) -> types.ModuleType:
+                mod = types.ModuleType(spec.name)
+                mod.__path__ = []
+
+                class _UnavailableMMCVOp:
+                    pass
+
+                def _getattr(name: str) -> Any:
+                    if name.startswith("__"):
+                        raise AttributeError(name)
+                    return _UnavailableMMCVOp
+
+                mod.__getattr__ = _getattr  # type: ignore[attr-defined]
+                return mod
+
+            def exec_module(self, module: types.ModuleType) -> None:
+                pass
+
+        if not any(type(f).__name__ == "_MMCVOpsShim" for f in sys.meta_path):
+            sys.meta_path.insert(0, _MMCVOpsShim())
+
+    # Guard mmpretrain.models.multimodal when transformers>=5 is installed (breaks BLIP import)
+    if (
+        "mmpretrain.models.multimodal" not in sys.modules
+        and importlib.util.find_spec("mmpretrain") is not None
+        and importlib.util.find_spec("transformers") is not None
+    ):
+        try:
+            import transformers  # noqa: F401
+            major = int(str(getattr(transformers, "__version__", "0")).split(".")[0])
+            if major >= 5:
+                stub = types.ModuleType("mmpretrain.models.multimodal")
+                stub.__all__ = []  # type: ignore[attr-defined]
+                sys.modules["mmpretrain.models.multimodal"] = stub
+        except Exception:
+            pass
+
+
+_enable_mmpose_lite_compat()
 
 try:
     from mmengine.structures import InstanceData
@@ -210,12 +278,22 @@ class PrimateFaceProcessor:
         # Initialize pose model if provided
         self.pose_model = None
         if pose_config and pose_checkpoint:
-            self.pose_model = init_pose_estimator(
-                pose_config,
-                pose_checkpoint,
-                device=device,
-                cfg_options=dict(model=dict(test_cfg=dict(output_heatmaps=False)))
-            )
+            # PyTorch >= 2.6 defaults torch.load(weights_only=True), which breaks
+            # mmengine==0.10.x checkpoint loading on trusted PrimateFace checkpoints.
+            prev_wonly = os.environ.get("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD")
+            os.environ["TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD"] = "1"
+            try:
+                self.pose_model = init_pose_estimator(
+                    pose_config,
+                    pose_checkpoint,
+                    device=device,
+                    cfg_options=dict(model=dict(test_cfg=dict(output_heatmaps=False)))
+                )
+            finally:
+                if prev_wonly is None:
+                    os.environ.pop("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", None)
+                else:
+                    os.environ["TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD"] = prev_wonly
             print("Pose model loaded. Running detection + pose estimation.")
         else:
             print("No pose model provided. Running face detection only.")

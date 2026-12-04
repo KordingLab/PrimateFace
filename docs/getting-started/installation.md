@@ -94,15 +94,28 @@ You can add optional feature packs at any time by listing them inside the bracke
 
 ## Step 4: Install a 68-point pose backend
 
-PrimateFace's built-in `PrimateFace().analyze()` pipeline uses **MMPose** to run our 68-point facial landmark models (`HRNetV2-W18`, `RTMPose-M`, and `ViTPose-L`). Install MMPose via `openmim` (OpenMMLab's package helper):
+PrimateFace's built-in `PrimateFace().analyze()` pipeline uses **MMPose** to run our 68-point facial landmark models (`HRNetV2-W18`, `RTMPose-M`, and `ViTPose-L`). Pick the tab matching your Python version:
 
-```bash
-uv pip install -U pip openmim "numpy==1.26.4"
-mim install mmengine==0.10.3 --trusted-host download.openmmlab.com --trusted-host pypi.org
-mim install "mmcv==2.1.0" --trusted-host download.openmmlab.com --trusted-host pypi.org
-mim install "mmdet==3.2.0" --trusted-host download.openmmlab.com --trusted-host pypi.org
-mim install "mmpose==1.3.2" --trusted-host download.openmmlab.com --trusted-host pypi.org
-```
+=== "Python 3.12 / Google Colab (Zero-Compile, Recommended)"
+
+    None of the `v1.0.0` pose backbones require compiled `mmcv` C++/CUDA extensions. PrimateFace automatically enables pure-Python `mmcv-lite` compatibility so installation takes ~15 seconds on Python 3.12 and PyTorch 2.x with zero C++ compilation:
+
+    ```bash
+    pip install -q "setuptools<81" cython
+    pip install -q --no-build-isolation "mmengine>=0.10.3" "mmcv-lite==2.1.0" "mmpose==1.3.2"
+    pip install -q --no-deps "mmdet==3.2.0" "mmpretrain==1.2.0"
+    pip install -q terminaltables shapely importlib-metadata einops modelindex
+    ```
+
+=== "Python 3.10 (Full OpenMMLab via openmim)"
+
+    ```bash
+    uv pip install -U pip openmim "numpy==1.26.4"
+    mim install mmengine==0.10.3 --trusted-host download.openmmlab.com --trusted-host pypi.org
+    mim install "mmcv==2.1.0" --trusted-host download.openmmlab.com --trusted-host pypi.org
+    mim install "mmdet==3.2.0" --trusted-host download.openmmlab.com --trusted-host pypi.org
+    mim install "mmpose==1.3.2" --trusted-host download.openmmlab.com --trusted-host pypi.org
+    ```
 
 ??? note "Technical details: Using DeepLabCut, Lightning Pose, or SLEAP instead of MMPose"
     If your lab already runs **DeepLabCut 3.0.2**, **Lightning Pose 2.0**, or **SLEAP-NN**, you do not have to install MMPose to use PrimateFace's pretrained 68-point weights. Each of those ecosystems has its own environment requirements and dedicated checkpoint in `v1.0.0`. See the [Framework Integration Guide](../guides/frameworks.md) for step-by-step setup in each toolkit.
