@@ -95,6 +95,13 @@ def train_model(
 ) -> FacialAttributeNet:
     """Train a shared-trunk MLP or independent linear multi-task attribute model."""
     torch.manual_seed(seed)
+    has_any_label = np.any(
+        np.column_stack([Y[attr] >= 0 for attr in ATTRIBUTE_CLASSES]), axis=1
+    )
+    if not has_any_label.any():
+        raise ValueError("No rows contain any known attribute labels (all targets are -1).")
+    X = X[has_any_label]
+    Y = {attr: Y[attr][has_any_label] for attr in ATTRIBUTE_CLASSES}
     n, d = X.shape
     net = FacialAttributeNet(d, shared=shared).to(device)
 
@@ -119,17 +126,20 @@ def train_model(
         for start in range(0, n, batch_size):
             idx = perm[start : start + batch_size]
             out = net(Xt[idx])
-            loss = torch.tensor(0.0, device=device)
+            loss: Optional[torch.Tensor] = None
             for attr in ATTRIBUTE_CLASSES:
                 y = Yt[attr][idx]
                 mask = y >= 0
                 if mask.any():
-                    loss = loss + F.cross_entropy(
+                    term = F.cross_entropy(
                         out[attr][mask] * logit_scale,
                         y[mask],
                         weight=weights[attr],
                         label_smoothing=0.05,
                     )
+                    loss = term if loss is None else loss + term
+            if loss is None:
+                continue
             opt.zero_grad()
             loss.backward()
             opt.step()
