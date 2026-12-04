@@ -262,7 +262,7 @@ def render_html(
     brand_sub = (
         '<a class="nav-context" href="https://pipeparodi.com/">pipeparodi.com</a>'
         if target == "pipeparodi"
-        else '<a class="nav-context" href="https://github.com/KordingLab/PrimateFace">KordingLab</a>'
+        else '<a class="nav-context" href="https://github.com/KordingLab/PrimateFace">GitHub</a>'
     )
 
     doc_cards = [
