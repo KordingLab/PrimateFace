@@ -1,35 +1,60 @@
-"""Shared utilities for PrimateFace tutorial notebooks.
+"""Shared utilities for PrimateFace v1.0.0 tutorial notebooks.
 
-Provides environment checking, device detection, model path resolution,
-and demo asset downloading for local notebook execution.
+Provides environment inspection, selective SHA-256-verified Hugging Face model
+downloads, public demo media fetching, 2-point Umeyama eye alignment, and
+publication-quality matplotlib styling.
 """
 
+from __future__ import annotations
+
+import shutil
 import sys
+import urllib.request
 import warnings
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+import cv2
+import numpy as np
+
+HF_DEMO_MEDIA_BASE = (
+    "https://huggingface.co/fparodi/primateface-models/resolve/main/v1.0.0/demos"
+)
+
+DEFAULT_V1_MODEL_KEYS = (
+    "rfdetr_checkpoint",
+    "mmpose_config",
+    "mmpose_checkpoint",
+)
+
+MODEL_KEY_ALIASES: Dict[str, str] = {
+    "rfdetr_checkpoint": "primateface_rfdetr_m_v1.0.0.pth",
+    "genus_classifier": "primateface_genus_convnext_s_v1.0.0.pth",
+    "mmpose_config": "mmpose_config.py",
+    "mmpose_checkpoint": "mmpose_checkpoint.pth",
+    "hrnet_config": "mmpose_config.py",
+    "hrnet_checkpoint": "mmpose_checkpoint.pth",
+    "vitpose_config": "vitpose_config.py",
+    "vitpose_checkpoint": "vitpose_checkpoint.pth",
+    "rtmpose_config": "rtmpose_config.py",
+    "rtmpose_checkpoint": "rtmpose_checkpoint.pth",
+    "landmark_converter_68to48": "primateface_68to48_procrustes_krr_v1.0.0.npz",
+    "procrustes_68to48": "primateface_68to48_procrustes_krr_v1.0.0.npz",
+    "mmdet_config": "mmdet_config.py",
+    "mmdet_checkpoint": "mmdet_checkpoint.pth",
+    "dlc3_rtmpose": "dlc3_rtmpose_m_v1.0.0.pt",
+    "lp2_resnet18": "lp2_resnet18_v1.0.0.ckpt",
+    "sleap_convnext": "sleap_convnext_tiny_v1.0.0.ckpt",
+}
 
 
 def check_environment(require_packages: Optional[List[str]] = None) -> Dict[str, str]:
-    """Check local environment and return device info.
+    """Inspect Python, PyTorch, NumPy, CUDA, and optional package availability."""
+    info: Dict[str, str] = {
+        "python": sys.version.split()[0],
+        "numpy": np.__version__,
+    }
 
-    Verifies Python version, PyTorch, CUDA availability, and optional
-    package imports. Warns on missing GPU but never raises.
-
-    Args:
-        require_packages: Optional list of package names to verify
-            (e.g., ["rfdetr", "mmdet", "mmpose"]).
-
-    Returns:
-        Dict with keys: python, torch, cuda, device, gpu_name, and
-        per-package availability.
-    """
-    info: Dict[str, str] = {}
-
-    # Python
-    info["python"] = sys.version.split()[0]
-
-    # PyTorch + CUDA
     try:
         import torch
 
@@ -40,22 +65,18 @@ def check_environment(require_packages: Optional[List[str]] = None) -> Dict[str,
             info["gpu_name"] = torch.cuda.get_device_name(0)
             gpu_mem = torch.cuda.get_device_properties(0).total_memory / 1e9
             info["gpu_memory_gb"] = f"{gpu_mem:.1f}"
+        elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+            info["device"] = "mps"
+            info["gpu_name"] = "Apple Silicon MPS"
         else:
             info["device"] = "cpu"
             info["gpu_name"] = "N/A"
-            warnings.warn(
-                "CUDA not available. Running on CPU -- inference will be "
-                "significantly slower. A GPU is strongly recommended.",
-                stacklevel=2,
-            )
     except ImportError:
         info["torch"] = "NOT INSTALLED"
         info["cuda"] = "False"
         info["device"] = "cpu"
         info["gpu_name"] = "N/A"
-        print("ERROR: PyTorch not found. Install it first.")
 
-    # Optional packages
     if require_packages:
         for pkg in require_packages:
             try:
@@ -63,252 +84,209 @@ def check_environment(require_packages: Optional[List[str]] = None) -> Dict[str,
                 info[pkg] = getattr(mod, "__version__", "installed")
             except ImportError:
                 info[pkg] = "NOT INSTALLED"
-                print(f"WARNING: {pkg} not found. See demos/README.md for install instructions.")
 
-    # Print summary
-    print("=" * 55)
-    print("PrimateFace Environment")
-    print("=" * 55)
+    print("=" * 56)
+    print("PrimateFace v1.0.0 Environment")
+    print("=" * 56)
     print(f"  Python:   {info['python']}")
+    print(f"  NumPy:    {info['numpy']}")
     print(f"  PyTorch:  {info.get('torch', '?')}")
-    print(f"  CUDA:     {info.get('cuda', '?')}")
     print(f"  Device:   {info.get('device', '?')}")
     if info.get("gpu_name") and info["gpu_name"] != "N/A":
-        print(f"  GPU:      {info['gpu_name']} ({info.get('gpu_memory_gb', '?')} GB)")
+        mem = f" ({info['gpu_memory_gb']} GB)" if "gpu_memory_gb" in info else ""
+        print(f"  GPU:      {info['gpu_name']}{mem}")
     if require_packages:
         for pkg in require_packages:
             status = info.get(pkg, "?")
             marker = "OK" if status != "NOT INSTALLED" else "MISSING"
             print(f"  {pkg}: {status} [{marker}]")
-    print("=" * 55)
-
+    print("=" * 56)
     return info
 
 
 def get_device(prefer_gpu: bool = True) -> str:
-    """Return the best available device string.
+    """Return best available device ('cuda:0', 'mps', or 'cpu')."""
+    try:
+        import torch
 
-    Args:
-        prefer_gpu: If True, returns 'cuda:0' when available.
-
-    Returns:
-        Device string ('cuda:0' or 'cpu').
-    """
-    import torch
-
-    if prefer_gpu and torch.cuda.is_available():
-        return "cuda:0"
-    if prefer_gpu and not torch.cuda.is_available():
-        warnings.warn(
-            "GPU requested but CUDA not available. Falling back to CPU.",
-            stacklevel=2,
-        )
+        if prefer_gpu and torch.cuda.is_available():
+            return "cuda:0"
+        if prefer_gpu and getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+            return "mps"
+    except ImportError:
+        pass
     return "cpu"
 
 
-def resolve_model_paths(
-    model_dir: Path, required: List[str]
+def download_models_hf(
+    output_dir: Optional[Path] = None,
+    keys: Optional[Sequence[str]] = None,
+    verify: bool = True,
 ) -> Dict[str, Path]:
-    """Validate that required model files exist and return their paths.
+    """Download selected PrimateFace v1.0.0 models from Hugging Face with SHA-256 verification.
 
     Args:
-        model_dir: Directory where models were downloaded.
-        required: List of expected filenames (e.g., ["mmdet_config.py",
-            "mmdet_checkpoint.pth"]).
+        output_dir: Optional local directory to copy models into. If None, returns
+            direct Hugging Face cache paths without duplicating files on disk.
+        keys: Subset of keys from ``primateface._model_registry.MODELS`` to download.
+            Defaults to ``("rfdetr_checkpoint", "mmpose_config", "mmpose_checkpoint")``.
+        verify: Verify SHA-256 checksums against ``primateface._model_registry``.
 
     Returns:
-        Dict mapping filename to its absolute Path.
-
-    Raises:
-        FileNotFoundError: If any required file is missing, with
-            instructions to run download_models.py.
+        Dict mapping each requested key (and local filename) to its resolved ``Path``.
     """
-    model_dir = Path(model_dir)
-    paths: Dict[str, Path] = {}
-    missing: List[str] = []
+    from huggingface_hub import hf_hub_download
+    from primateface._model_registry import (
+        HF_REPO_ID,
+        LIBRARY_NAME,
+        LIBRARY_VERSION,
+        MODEL_ENTRIES,
+        verify_sha256,
+    )
 
-    for filename in required:
-        fp = model_dir / filename
-        if fp.exists():
-            paths[filename] = fp
-            size_mb = fp.stat().st_size / (1024 * 1024)
-            print(f"  Found: {filename} ({size_mb:.1f} MB)")
+    entries_by_name = {entry.local_name: entry for entry in MODEL_ENTRIES}
+    selected = list(keys) if keys is not None else list(DEFAULT_V1_MODEL_KEYS)
+    resolved_entries = []
+    unknown = []
+    for key in selected:
+        local_name = MODEL_KEY_ALIASES.get(key, key)
+        entry = entries_by_name.get(local_name)
+        if entry is None:
+            unknown.append(key)
         else:
-            missing.append(filename)
+            resolved_entries.append((key, entry))
+    if unknown:
+        valid = sorted(set(MODEL_KEY_ALIASES) | set(entries_by_name))
+        raise KeyError(f"Unknown model key(s): {unknown}. Valid keys: {valid}")
 
-    if missing:
-        raise FileNotFoundError(
-            f"Missing model files in {model_dir}:\n"
-            + "\n".join(f"  - {m}" for m in missing)
-            + "\n\nDownload models using one of:\n"
-            + f"  CLI:    python demos/download_models.py {model_dir}\n"
-            + "  Python: from notebook_utils import download_models_hf\n"
-            + f"          download_models_hf('{model_dir}')"
-        )
+    if output_dir is not None:
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
 
-    return paths
-
-
-def download_demo_asset(
-    gdrive_id: str, output_path: Path, description: str = ""
-) -> Path:
-    """Download a file from Google Drive if not already present.
-
-    Args:
-        gdrive_id: Google Drive file ID.
-        output_path: Local path to save the file.
-        description: Human-readable description for progress messages.
-
-    Returns:
-        Path to the downloaded (or already existing) file.
-    """
-    output_path = Path(output_path)
-    if output_path.exists():
-        print(f"  Already exists: {output_path.name}")
-        return output_path
-
-    try:
-        import gdown
-    except ImportError:
-        raise ImportError(
-            "gdown is required to download demo assets. "
-            "Install with: uv pip install gdown"
-        )
-
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    desc_str = f" ({description})" if description else ""
-    print(f"  Downloading{desc_str}: {output_path.name} ...")
-    url = f"https://drive.google.com/uc?id={gdrive_id}"
-    gdown.download(url, str(output_path), quiet=False)
-    return output_path
-
-
-def download_models_hf(output_dir: Path) -> Dict[str, Path]:
-    """Download PrimateFace models from Hugging Face Hub.
-
-    Downloads detection and pose model checkpoints + configs to the
-    specified directory. Skips files that already exist locally.
-
-    Args:
-        output_dir: Directory to save model files.
-
-    Returns:
-        Dict mapping local filenames to their Paths.
-    """
-    try:
-        from huggingface_hub import hf_hub_download
-    except ImportError:
-        raise ImportError(
-            "huggingface_hub is required to download models. "
-            "Install with: uv pip install huggingface-hub"
-        )
-
-    import shutil
-
-    # Import model constants from the centralized registry
-    try:
-        from primateface._model_registry import HF_REPO_ID, MODELS, LIBRARY_NAME, LIBRARY_VERSION
-    except ImportError:
-        _demos_dir = str(Path(__file__).resolve().parent.parent)
-        if _demos_dir not in sys.path:
-            sys.path.insert(0, _demos_dir)
-        from model_registry import HF_REPO_ID, MODELS, LIBRARY_NAME, LIBRARY_VERSION  # type: ignore[no-redef]
-
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
     paths: Dict[str, Path] = {}
-
-    for local_name, (subfolder, hf_filename) in MODELS.items():
-        local_path = output_dir / local_name
-        if local_path.exists():
-            size_mb = local_path.stat().st_size / (1024 * 1024)
-            print(f"  Already exists: {local_name} ({size_mb:.1f} MB)")
-            paths[local_name] = local_path
-            continue
-
-        print(f"  Downloading: {local_name} ...")
-        cached = hf_hub_download(
-            repo_id=HF_REPO_ID,
-            filename=hf_filename,
-            subfolder=subfolder,
-            library_name=LIBRARY_NAME,
-            library_version=LIBRARY_VERSION,
+    for key, entry in resolved_entries:
+        local_name = entry.local_name
+        cached = Path(
+            hf_hub_download(
+                repo_id=HF_REPO_ID,
+                subfolder=entry.hf_subfolder,
+                filename=entry.hf_filename,
+                library_name=LIBRARY_NAME,
+                library_version=LIBRARY_VERSION,
+            )
         )
-        shutil.copy2(cached, str(local_path))
-        size_mb = local_path.stat().st_size / (1024 * 1024)
-        print(f"    Saved: {local_name} ({size_mb:.1f} MB)")
-        paths[local_name] = local_path
+        if verify and entry.sha256:
+            verify_sha256(cached, entry.sha256)
 
+        if output_dir is not None:
+            dest = output_dir / local_name
+            if not dest.exists():
+                shutil.copy2(cached, dest)
+            resolved = dest.resolve()
+        else:
+            resolved = cached.resolve()
+
+        paths[key] = resolved
+        paths[local_name] = resolved
     return paths
 
 
-def init_models(
-    det_config: str,
-    det_checkpoint: str,
-    pose_config: Optional[str] = None,
-    pose_checkpoint: Optional[str] = None,
-    device: str = "cuda:0",
-):
-    """Initialise MMDetection (and optionally MMPose) models."""
-    from mmdet.apis import init_detector
-    from mmpose.utils import adapt_mmdet_pipeline
+def download_demo_media(
+    filename: str,
+    dest_dir: Optional[Path] = None,
+    force: bool = False,
+) -> Path:
+    """Download a public PrimateFace v1.0.0 demo asset from Hugging Face CDN.
 
-    print("Loading MMDetection model...")
-    detector = init_detector(det_config, det_checkpoint, device=device)
-    detector.cfg = adapt_mmdet_pipeline(detector.cfg)
+    Available files include ``demo1_face_detection.mp4`` through
+    ``demo6_alignment_and_continuity.mp4``, ``landmark_map_68_48.png``, and
+    ``thumbs/demo1_face_detection.jpg`` through ``thumbs/demo6_alignment_and_continuity.jpg``.
+    """
+    out_dir = Path(dest_dir) if dest_dir is not None else Path("demo_assets")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dest = out_dir / Path(filename).name
+    if dest.exists() and dest.stat().st_size > 0 and not force:
+        return dest.resolve()
 
-    pose_model = None
-    if pose_config and pose_checkpoint:
-        from mmpose.apis import init_model as init_pose_estimator
-        print("Loading MMPose model...")
-        pose_model = init_pose_estimator(pose_config, pose_checkpoint, device=device)
+    url = f"{HF_DEMO_MEDIA_BASE}/{filename.lstrip('/')}"
+    req = urllib.request.Request(url, headers={"User-Agent": "PrimateFace/1.0.0"})
+    with urllib.request.urlopen(req, timeout=60) as resp, dest.open("wb") as fh:
+        shutil.copyfileobj(resp, fh)
+    return dest.resolve()
 
-    return detector, pose_model
+
+def umeyama_eye_align(
+    image: np.ndarray,
+    keypoints: np.ndarray,
+    output_size: int = 112,
+    eye_y: float = 0.40,
+    left_eye_x: float = 0.33,
+    right_eye_x: float = 0.67,
+) -> np.ndarray:
+    """Align a primate face using 2-point Umeyama similarity transform on eye centers.
+
+    Uses the 68-point COCO-Face eye clusters (indices 36..41 and 42..47).
+    Matches the alignment that yields +10.0 to +13.2 pp ArcFace ID gains in v1.0.0.
+
+    Args:
+        image: Input image array (H, W, 3) in RGB or BGR.
+        keypoints: Facial landmarks of shape (68, 2) or (68, 3).
+        output_size: Square output resolution in pixels (112 for ArcFace, 224/384 for ViT).
+
+    Returns:
+        Similarity-aligned square crop of shape ``(output_size, output_size, 3)``.
+    """
+    pts = np.asarray(keypoints, dtype=np.float32)[:, :2]
+    eye_l = pts[36:42].mean(axis=0)
+    eye_r = pts[42:48].mean(axis=0)
+    if eye_l[0] > eye_r[0]:
+        eye_l, eye_r = eye_r, eye_l
+
+    src = np.vstack([eye_l, eye_r]).astype(np.float32)
+    dst = np.array(
+        [[left_eye_x * output_size, eye_y * output_size],
+         [right_eye_x * output_size, eye_y * output_size]],
+        dtype=np.float32,
+    )
+    M, _ = cv2.estimateAffinePartial2D(src, dst, method=cv2.LMEDS)
+    if M is None:
+        return cv2.resize(image, (output_size, output_size), interpolation=cv2.INTER_AREA)
+    return cv2.warpAffine(
+        image, M, (output_size, output_size),
+        flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE,
+    )
 
 
 def setup_publication_style() -> None:
-    """Configure matplotlib for Nature-style publication figures.
-
-    Sets large bold labels, minimal spines, colorblind-friendly defaults,
-    and 300 dpi output.  Call once at the top of a notebook.
-    """
+    """Apply clean matplotlib defaults suitable for manuscripts and notebooks."""
     import matplotlib.pyplot as plt
 
     plt.rcParams.update({
         "font.family": "sans-serif",
-        "font.size": 12,
-        "axes.labelsize": 14,
-        "axes.labelweight": "bold",
-        "axes.titlesize": 14,
+        "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
+        "font.size": 10,
+        "axes.titlesize": 11,
         "axes.titleweight": "bold",
-        "xtick.labelsize": 11,
-        "ytick.labelsize": 11,
-        "legend.fontsize": 11,
+        "axes.labelsize": 10,
         "axes.spines.top": False,
         "axes.spines.right": False,
-        "figure.dpi": 150,
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
+        "legend.fontsize": 9,
+        "legend.frameon": False,
+        "figure.dpi": 140,
         "savefig.dpi": 300,
         "savefig.bbox": "tight",
-        "axes.prop_cycle": plt.cycler(color=[
-            "#0072B2", "#D55E00", "#009E73", "#CC79A7",
-            "#F0E442", "#56B4E9", "#E69F00", "#000000",
-        ]),
     })
-    print("Publication plot style configured (Nature-style).")
 
 
-def save_fig(fig, name: str, out_dir: str = "figures", dpi: int = 300) -> None:
-    """Save figure as PNG, SVG, and PDF.
-
-    Args:
-        fig: Matplotlib figure.
-        name: Base filename (no extension).
-        out_dir: Output directory.
-        dpi: Resolution for PNG.
-    """
-    out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out / f"{name}.png", dpi=dpi, bbox_inches="tight")
-    fig.savefig(out / f"{name}.svg", bbox_inches="tight")
-    fig.savefig(out / f"{name}.pdf", bbox_inches="tight")
-    print(f"Figure saved: {out / name} (.png/.svg/.pdf)")
+def save_fig(fig, path: Path, formats: Iterable[str] = ("png",)) -> List[Path]:
+    """Save a matplotlib figure in one or more formats."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    saved: List[Path] = []
+    for fmt in formats:
+        out = path.with_suffix(f".{fmt}")
+        fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
+        saved.append(out)
+    return saved
