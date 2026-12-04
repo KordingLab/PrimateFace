@@ -151,9 +151,9 @@ DEMOS = [
         "muted_default": True,
         "has_audio": False,
         "summary": (
-            "Two-point Umeyama eye alignment stabilizes dynamic faces—lifting ArcFace individual "
+            "Two-point Umeyama eye alignment stabilizes faces across poses, improving ArcFace individual "
             "recognition by +10.0 to +13.2 pp across C-Zoo, Witham, and C-Tai. In video, missed "
-            "frames stay explicitly empty rather than hallucinating across occlusions."
+            "frames stay blank rather than interpolating across occlusions."
         ),
         "code": (
             "# Frame-by-frame video export: missed frames stay blank (no gap hallucination)\n"
@@ -168,21 +168,21 @@ QUICKSTART_STEPS = [
         "id": "install",
         "num": "01",
         "label": "Install",
-        "title": "Install in under a minute",
-        "desc": "MIT-licensed core with zero AGPL dependencies. Compact weights download automatically on first run—no need to fetch the full image corpus.",
+        "title": "Install the package",
+        "desc": "Install with pip or uv on Linux, macOS, or Windows. Core code is MIT-licensed with no AGPL dependencies.",
         "filename": "terminal",
         "code": (
             "pip install primateface\n\n"
-            "# Prefer free GPU in the browser? Zero install needed:\n"
-            "# Open the Google Colab notebooks in Docs -> Tutorials"
+            "# Or run in Google Colab without local installation:\n"
+            "# see Docs -> Tutorials"
         ),
     },
     {
         "id": "analyze",
         "num": "02",
         "label": "Analyze",
-        "title": "Detect, track, and export",
-        "desc": "Run inference on photos or field video in three lines of Python, then export straight to CSV, COCO, DeepLabCut, SLEAP, or NWB.",
+        "title": "Run on a photo or video",
+        "desc": "Detect faces, estimate landmarks, and export results to CSV, COCO, DeepLabCut, SLEAP, or NWB.",
         "filename": "analyze.py",
         "code": (
             "import primateface\n\n"
@@ -195,8 +195,8 @@ QUICKSTART_STEPS = [
         "id": "convert",
         "num": "03",
         "label": "Convert 68 ↔ 48",
-        "title": "Bridge landmark conventions",
-        "desc": "Map predictions between COCO-68 (0–67) and the 48-point macaque bridge schema in pure NumPy with zero neural network overhead.",
+        "title": "Convert 68 ↔ 48 landmarks",
+        "desc": "Map keypoints between COCO-68 (0–67) and PF-48 (0–47) in pure NumPy on CPU.",
         "filename": "convert.sh",
         "code": (
             "python landmark-converter/convert_coco_68to48.py \\\n"
@@ -267,8 +267,8 @@ def render_html(
 
     doc_cards = [
         ("Installation", "Set up via uv or pip on Linux, macOS, or Windows.", f"{db}/getting-started/installation/"),
-        ("Quickstart & Colab", "Analyze your first photo or video in minutes—or in free Colab.", f"{db}/getting-started/quickstart/"),
-        ("Scope & Limitations", "Clear boundaries on what PrimateFace measures and what it does not.", f"{db}/getting-started/scope/"),
+        ("Quickstart & Colab", "Run inference on photos or video locally or in Google Colab.", f"{db}/getting-started/quickstart/"),
+        ("Scope & Limitations", "What PrimateFace is validated to measure and what remains out of scope.", f"{db}/getting-started/scope/"),
         ("Pretrained Models", "Compare RF-DETR-M, ViTPose-L, RTMPose-M, HRNetV2-W18, and ConvNeXt-Small.", f"{db}/guides/models/"),
         ("68 ↔ 48 Conversion", "Use the NumPy Procrustes RBF converter and unified 104-landmark map.", f"{db}/guides/landmark-conversion/"),
         ("Pose Frameworks", "Run weights natively in MMPose, DeepLabCut 3, Lightning Pose 2, or SLEAP-NN.", f"{db}/guides/frameworks/"),
@@ -1286,8 +1286,8 @@ def render_html(
         <div class="hero-eyebrow">PrimateFace &middot; v1.0.0</div>
         <h1>Automated face analysis across the primate order.</h1>
         <p class="hero-lead">
-          Detect faces, track 68 or 48 anatomical landmarks, classify 69 genera, and measure facial
-          kinematics across photos and field video—built for primatologists, neuroscientists, and ML researchers.
+          Detect faces, track facial anatomical landmarks, classify genera, and measure facial kinematics
+          across photos and video. PrimateFace is designed for primatologists, neuroscientists, and ML researchers.
         </p>
         <div class="hero-cta-row">
           <a class="btn-apple" href="#demos">Watch video demos</a>
@@ -1326,9 +1326,9 @@ def render_html(
       <div class="container-wide">
         <div class="cinema-head">
           <div>
-            <div class="sec-eyebrow">Interactive walkthrough</div>
-            <h2 class="sec-title">See every module in motion.</h2>
-            <p class="sec-sub">Real PrimateFace v1.0.0 outputs—from cross-clade face detection and 68/48-point landmarks to wild howler acoustics and video continuity.</p>
+            <div class="sec-eyebrow">Demos</div>
+            <h2 class="sec-title">Video examples.</h2>
+            <p class="sec-sub">Outputs from PrimateFace v1.0.0 across face detection, 68- and 48-point landmarks, wild howler vocalizations, genus classification, and video tracking.</p>
           </div>
           <div class="segmented" role="tablist" aria-label="Demo layout">
             <button id="btnStage" class="active" role="tab" aria-selected="true" onclick="setDemoView('single')">Stage</button>
@@ -1364,9 +1364,9 @@ def render_html(
     <!-- Quickstart -->
     <section class="band band-soft" id="quickstart">
       <div class="container reveal">
-        <div class="sec-eyebrow">Quickstart</div>
-        <h2 class="sec-title">From install to landmarks in two minutes.</h2>
-        <p class="sec-sub">Running inference on your own photos or videos? Compact checkpoints download automatically on first run—you do not need the 240,241-image corpus.</p>
+        <div class="sec-eyebrow">Get started</div>
+        <h2 class="sec-title">Install PrimateFace.</h2>
+        <p class="sec-sub">Model weights download automatically on first run. You do not need the full image dataset to run inference on your own photos or video.</p>
 
         <div class="qs-shell">
           <div class="qs-steps" id="qsSteps"></div>
@@ -1387,9 +1387,9 @@ def render_html(
     <!-- 68 & 48 Reference Map + Searchable 104-Landmark Dictionary -->
     <section class="band" id="landmarks">
       <div class="container reveal">
-        <div class="sec-eyebrow">Anatomical reference</div>
-        <h2 class="sec-title">Numbered 68-point &amp; 48-point guide.</h2>
-        <p class="sec-sub">Every 0-based keypoint index across COCO-68 (0–67), PF-48 (0–47), and DeepLabCut-55 (1–55), paired with a searchable 104-landmark dictionary.</p>
+        <div class="sec-eyebrow">Landmarks</div>
+        <h2 class="sec-title">68-point and 48-point reference.</h2>
+        <p class="sec-sub">0-based indices for COCO-68 (0–67), PF-48 (0–47), and 1-based indices for DeepLabCut-55 (1–55), with a searchable 104-landmark table.</p>
 
         <div class="map-frame">
           <img src="{html.escape(landmark_img_url)}" alt="0-based numbered COCO-68 (0-67) and PF-48 (0-47) facial landmark reference maps">
@@ -1434,8 +1434,8 @@ def render_html(
     <section class="band band-soft" id="docs">
       <div class="container reveal">
         <div class="sec-eyebrow">Documentation</div>
-        <h2 class="sec-title">Guides, tutorials, and API reference.</h2>
-        <p class="sec-sub">Everything you need to run pretrained models, convert landmark schemas, or integrate PrimateFace into your lab pipeline.</p>
+        <h2 class="sec-title">Guides and reference.</h2>
+        <p class="sec-sub">Installation, model selection, landmark conversion, framework integration, and API documentation.</p>
 
         <div class="bento-grid">
           {doc_cards_html}
@@ -1448,7 +1448,7 @@ def render_html(
       <div class="container reveal">
         <div class="sec-eyebrow">Scope</div>
         <h2 class="sec-title">What PrimateFace measures.</h2>
-        <p class="sec-sub">Clear boundaries between what ships out of the box, what pairs with your own labels, and what remains outside scope.</p>
+        <p class="sec-sub">Included measurements, downstream workflows that require domain data, and tasks outside scope.</p>
 
         <div class="scope-columns">
           <div class="scope-col">
@@ -1457,7 +1457,7 @@ def render_html(
                 <circle cx="10" cy="10" r="8"></circle>
                 <path d="M6.8 10.2l2.1 2.1 4.3-4.6" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg>
-              Out of the box
+              Included
             </h3>
             <ul>
               <li>Cross-species ear-excluded face detection</li>
@@ -1473,7 +1473,7 @@ def render_html(
                 <circle cx="10" cy="10" r="8"></circle>
                 <path d="M10 6.5v7M6.5 10h7" stroke-linecap="round"></path>
               </svg>
-              With your domain data
+              With domain data
             </h3>
             <ul>
               <li><strong>Individual ID:</strong> pair eye-aligned crops with a labeled gallery</li>
@@ -1488,7 +1488,7 @@ def render_html(
                 <circle cx="10" cy="10" r="8"></circle>
                 <path d="M6.8 10h6.4" stroke-linecap="round"></path>
               </svg>
-              Not included
+              Out of scope
             </h3>
             <ul>
               <li>Emotion, pain, or FACS action-unit decoding</li>
@@ -1505,8 +1505,8 @@ def render_html(
     <section class="band band-soft" id="cite">
       <div class="container reveal">
         <div class="sec-eyebrow">Citation</div>
-        <h2 class="sec-title">Open code and permissive weights.</h2>
-        <p class="sec-sub">Code is MIT-licensed; core model weights use Apache-2.0 or BSD-3-Clause with zero AGPL dependencies.</p>
+        <h2 class="sec-title">Cite PrimateFace.</h2>
+        <p class="sec-sub">Code is MIT-licensed. Core model weights are released under Apache-2.0 or BSD-3-Clause.</p>
 
         <div class="cite-box">
           <button class="copy-pill" onclick="copyText(this.nextElementSibling.innerText, this)">Copy BibTeX</button>

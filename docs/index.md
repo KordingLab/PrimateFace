@@ -33,7 +33,7 @@ Instead of hand-coding frames in an ethogram spreadsheet or training a custom co
 
     **Just analyzing your own primate photos or videos? You do NOT need to download the 240,241-image dataset.** PrimateFace automatically downloads only the compact pretrained models (41–137 MB) on first run.
 
-## Start in 2 minutes
+## Get started
 
 === "Google Colab (No Install, Free GPU)"
 
