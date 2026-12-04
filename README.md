@@ -7,11 +7,11 @@
     <img src="https://img.shields.io/badge/Preprint-bioRxiv-orange" alt="bioRxiv">
   </a>
   &nbsp;&nbsp;
-  <a href="https://primateface.studio/">
+  <a href="https://kordinglab.com/PrimateFace/">
     <img src="https://img.shields.io/badge/🌍-Website-green" alt="Project Page">
   </a>
   &nbsp;&nbsp;
-  <a href="https://docs.primateface.studio">
+  <a href="https://kordinglab.com/PrimateFace/docs/">
     <img src="https://img.shields.io/badge/📖-Documentation-blue" alt="Documentation">
   </a>
     &nbsp;&nbsp;
@@ -28,7 +28,7 @@ PrimateFace contains data, models, and tutorials for analyzing facial behavior a
 
 This codebase enables you to use an off-the-shelf PrimateFace model for tracking facial movements or you can quickly fine-tune a PrimateFace model.
 
-Most of the PrimateFace modules require GPU access. If you don't have access to a GPU, you can still use PrimateFace in Google Colab (see [tutorials](https://docs.primateface.studio/tutorials/)).
+Most of the PrimateFace modules require GPU access. If you don't have access to a GPU, you can still use PrimateFace in Google Colab (see [tutorials](https://kordinglab.com/PrimateFace/docs/guides/tutorials/)).
 
 
 <p align="center">
@@ -39,7 +39,7 @@ Most of the PrimateFace modules require GPU access. If you don't have access to 
 #### **Quick Start**
 1. Test the [Hugging Face demo](https://huggingface.co/datasets/fparodi/PrimateFace) to get a feel for the capabilities of PrimateFace on your own data.
 
-2. Run through the [Google Colab Notebook tutorials](https://docs.primateface.studio/tutorials/) to explore several applications of PrimateFace.
+2. Run through the [Google Colab Notebook tutorials](https://kordinglab.com/PrimateFace/docs/guides/tutorials/) to explore several applications of PrimateFace.
 
 3. Clone this repository, install the dependencies, download the pretrained models (`python demos/download_models.py`), and run through the different modules (e.g., DINOv2, image and video demos, pseudo-labeling GUI, etc.) to fully utilize PrimateFace.
 
@@ -122,8 +122,9 @@ Note: You may see a harmless `RequestsDependencyWarning` about urllib3 versions 
 
 
 #### Links
-- [Documentation Homepage](https://docs.primateface.studio)
-- [Notebook Tutorials](https://docs.primateface.studio/tutorials/)
+- [Project Showcase & Video Demos](https://kordinglab.com/PrimateFace/)
+- [Documentation Homepage](https://kordinglab.com/PrimateFace/docs/)
+- [Notebook Tutorials](https://kordinglab.com/PrimateFace/docs/guides/tutorials/)
 
 | Tutorial | Description |
 |----------|-------------|

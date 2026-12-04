@@ -22,28 +22,29 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-          
+
       - name: Cache dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          key: ${{ runner.os }}-pip-${{ hashFiles('.github/requirements-docs.txt') }}
           restore-keys: |
             ${{ runner.os }}-pip-
-            
+
       - name: Install MkDocs dependencies
         run: pip install -r .github/requirements-docs.txt
-          
+
       - name: Build MkDocs site
-        run: |
-          mkdocs build
-          cp docs/CNAME site/CNAME
-        
+        run: mkdocs build --strict -d site/docs
+
+      - name: Build showcase landing page
+        run: python scripts/web/build_showcase.py --target kordinglab --out site/index.html
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
