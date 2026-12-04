@@ -388,7 +388,7 @@ def detect_lip_smack(
     """
     signal = timeseries["mouth_aperture"].values
 
-    if len(signal) < 10 or fps < 2 * max_freq:
+    if len(signal) < 10 or fps < 2 * max_freq or np.nanstd(signal) < 1e-9:
         return []
 
     # Bandpass filter to isolate lip-smack frequency range
