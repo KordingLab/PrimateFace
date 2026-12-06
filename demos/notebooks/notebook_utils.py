@@ -7,6 +7,7 @@ publication-quality matplotlib styling.
 
 from __future__ import annotations
 
+import os
 import shutil
 import sys
 import urllib.request
@@ -182,9 +183,11 @@ def download_models_hf(
             dest = output_dir / local_name
             if not dest.exists():
                 shutil.copy2(cached, dest)
-            resolved = dest.resolve()
+            resolved = Path(os.path.abspath(dest))
         else:
-            resolved = cached.resolve()
+            # Preserve the snapshot symlink path (e.g. .py config extension);
+            # .resolve() dereferences HF Hub symlinks to extensionless blobs/<sha>.
+            resolved = Path(os.path.abspath(cached))
 
         paths[key] = resolved
         paths[local_name] = resolved

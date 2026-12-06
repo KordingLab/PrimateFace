@@ -3,6 +3,7 @@
 **Automated facial measurement across human and non-human primates.**
 
 <p align="center">
+  <a href="https://pypi.org/project/primateface/"><img src="https://img.shields.io/pypi/v/primateface?color=blue" alt="PyPI"></a>
   <a href="https://kordinglab.com/PrimateFace/"><img src="https://img.shields.io/badge/Showcase-Video%20Demos-teal" alt="Showcase & Video Demos"></a>
   <a href="https://www.biorxiv.org/content/10.1101/2025.08.12.669927"><img src="https://img.shields.io/badge/Preprint-bioRxiv-orange" alt="bioRxiv Preprint"></a>
   <a href="https://huggingface.co/fparodi/primateface-models"><img src="https://img.shields.io/badge/Hugging%20Face-Models-yellow" alt="Hugging Face Models"></a>
