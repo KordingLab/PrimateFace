@@ -9,8 +9,8 @@ Generate COCO-format face and 68-point landmark annotations from images and vide
 Requires Python 3.10+ (`>=3.9`) with PyTorch installed (see root [README](../README.md)):
 
 ```bash
-uv pip install -e ".[rfdetr,gui]"      # Default RF-DETR-M detector + GUI dependencies
-uv pip install segment-anything        # Optional: SAM mask refinement (Apache-2.0)
+pip install "primateface[rfdetr,gui]"  # Default RF-DETR-M detector + GUI dependencies
+pip install segment-anything           # Optional: SAM mask refinement (Apache-2.0)
 ```
 
 For MMPose 68-point landmarks (or legacy MMDetection), follow the setup steps in [`demos/README.md`](../demos/README.md).

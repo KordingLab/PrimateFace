@@ -7,15 +7,15 @@ CLI demos and utilities for v1.0.0 primate face detection (`RF-DETR-M`, Apache-2
 ## Setup
 
 ```bash
-# 1. Default RF-DETR-M face detection (in your activated uv venv with PyTorch installed)
-uv pip install -e ".[rfdetr]"
+# 1. Default RF-DETR-M face detection (in your activated venv with PyTorch installed)
+pip install "primateface[rfdetr]"
+# Or from a local git clone: uv pip install -e ".[rfdetr]"
 
-# Optional: MMPose (68-point landmarks) & legacy MMDetection
-uv pip install -U openmim "numpy<2.0"
-mim install mmengine==0.10.3 --trusted-host download.openmmlab.com --trusted-host pypi.org
-mim install "mmcv==2.1.0" --trusted-host download.openmmlab.com --trusted-host pypi.org
-mim install "mmdet==3.2.0" --trusted-host download.openmmlab.com --trusted-host pypi.org
-mim install "mmpose==1.3.2" --trusted-host download.openmmlab.com --trusted-host pypi.org
+# Optional: 68-point landmarks (MMPose — 15 s zero-compile Python 3.12 install)
+pip install "setuptools<81" cython
+pip install --no-build-isolation "mmengine>=0.10.3" "mmcv-lite==2.1.0" "mmpose==1.3.2"
+pip install --no-deps "mmdet==3.2.0" "mmpretrain==1.2.0"
+pip install terminaltables shapely importlib-metadata einops modelindex
 
 # 2. Download SHA-256-verified v1.0.0 weights from Hugging Face (fparodi/primateface-models)
 cd demos
@@ -104,7 +104,7 @@ demos/
 ├── model_registry.py            # Re-exports primateface._model_registry
 ├── ateles_000003.jpeg           # Sample Ateles test image
 ├── test_demos.py                # Unit tests (run: pytest test_demos.py)
-└── notebooks/                   # 5 interactive tutorial notebooks
+└── notebooks/                   # 8 interactive tutorial notebooks
 ```
 
 See the [API & CLI Reference](../docs/reference/api.md) and [Tutorial Notebooks](notebooks/) for full documentation.

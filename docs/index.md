@@ -1,11 +1,13 @@
 # PrimateFace
 
-**Automated facial measurement across human and non-human primates.**
+**A machine learning resource for automated primate face analysis.**
 
 <p align="center">
   <a href="https://pypi.org/project/primateface/"><img src="https://img.shields.io/pypi/v/primateface?color=blue" alt="PyPI"></a>
   <a href="https://kordinglab.com/PrimateFace/"><img src="https://img.shields.io/badge/Showcase-Video%20Demos-teal" alt="Showcase & Video Demos"></a>
   <a href="https://www.biorxiv.org/content/10.1101/2025.08.12.669927"><img src="https://img.shields.io/badge/Preprint-bioRxiv-orange" alt="bioRxiv Preprint"></a>
+  <a href="https://doi.org/10.5281/zenodo.24690050"><img src="https://img.shields.io/badge/Zenodo-Archive-blue" alt="Zenodo Archive"></a>
+  <a href="https://doi.org/10.24433/CO.7043334.v1"><img src="https://img.shields.io/badge/Code%20Ocean-Capsule-teal" alt="Code Ocean Capsule"></a>
   <a href="https://huggingface.co/fparodi/primateface-models"><img src="https://img.shields.io/badge/Hugging%20Face-Models-yellow" alt="Hugging Face Models"></a>
   <a href="https://huggingface.co/datasets/fparodi/PrimateFace"><img src="https://img.shields.io/badge/Hugging%20Face-Dataset-yellow" alt="Hugging Face Dataset"></a>
   <a href="https://github.com/KordingLab/PrimateFace"><img src="https://img.shields.io/badge/GitHub-KordingLab%2FPrimateFace-black" alt="GitHub"></a>

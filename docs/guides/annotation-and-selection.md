@@ -29,7 +29,7 @@ python -m gui.pseudolabel refine --coco ./pseudo_out/annotations.json --images .
 ### Install and Download Models
 
 ```bash
-uv pip install -e ".[rfdetr,gui]"
+pip install "primateface[rfdetr,gui]"
 python demos/download_models.py ./models
 ```
 
@@ -102,7 +102,7 @@ Our DINOv2 CLI (`dinov2/dinov2_cli.py`) converts each image into a visual "finge
 ### Install, Extract Embeddings, and Select Frames
 
 ```bash
-uv pip install -e ".[dinov2]"
+pip install "primateface[dinov2]"
 
 # 1. Extract visual embeddings for every image in ./frames/
 python -m dinov2.dinov2_cli extract \

@@ -115,7 +115,7 @@ primateface.io.to_coco_json(faces, "results_coco.json", image_path="demos/ateles
 # DeepLabCut / Lightning Pose MultiIndex CSV (3-row header spreadsheet used by DeepLabCut & Lightning Pose)
 primateface.io.to_dlc_csv(faces, "results_dlc.csv")
 
-# SLEAP (.slp) and Neurodata Without Borders (.nwb) — requires: uv pip install -e ".[interop]"
+# SLEAP (.slp) and Neurodata Without Borders (.nwb) — requires: pip install "primateface[interop]"
 primateface.io.to_sleap(faces, "results.slp")
 primateface.io.to_nwb(faces, "results.nwb")
 ```

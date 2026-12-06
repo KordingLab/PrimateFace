@@ -23,7 +23,7 @@
 ## Local Setup
 
 ```bash
-uv pip install -e ".[rfdetr,dev]"
+pip install "primateface[rfdetr,dev]"  # Or from a local clone: uv pip install -e ".[rfdetr,dev]"
 jupyter lab demos/notebooks/
 ```
 

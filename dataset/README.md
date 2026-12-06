@@ -11,13 +11,14 @@ The **PrimateFace v1.0.0** dataset is a curated, taxonomically broad resource fo
 
 ## Dataset Access
 
+- **Zenodo Archive (permanent DOI):** [https://doi.org/10.5281/zenodo.24690050](https://doi.org/10.5281/zenodo.24690050) (archival manifests, COCO annotations, attribute predictions, and ViTPose-L weights)
 - **Hugging Face Dataset (gated research access):** [https://huggingface.co/datasets/fparodi/PrimateFace](https://huggingface.co/datasets/fparodi/PrimateFace)
   - Full manifests (`primateface_v1.0.0_images.parquet`, `primateface_v1.0.0_faces.parquet`, `split_manifest.parquet`, `synth_faces_final.parquet`)
   - Canonical COCO-format detection and pose splits (`det_{train,val,test}.json.gz`, `pose_{train,val,test}.json.gz`)
   - Tier-1 openly licensed image archives (**34,623 images**, 14.41%) with `tier1_license_attribution.csv`
   - Tier-2 hydration metadata (**205,618 images**, 85.59%) with persistent URLs/IDs/SHA-256 hashes and `hydrate_tier2.py`
 - **Hugging Face Model Weights (public):** [https://huggingface.co/fparodi/primateface-models](https://huggingface.co/fparodi/primateface-models) (`SHA256SUMS.txt` verified)
-- **Code & Tutorials (GitHub):** [https://github.com/KordingLab/PrimateFace](https://github.com/KordingLab/PrimateFace)
+- **Code & Tutorials:** [GitHub (`KordingLab/PrimateFace`)](https://github.com/KordingLab/PrimateFace) · [PyPI (`pip install primateface`)](https://pypi.org/project/primateface/) · [Code Ocean (`10.24433/CO.7043334.v1`)](https://doi.org/10.24433/CO.7043334.v1)
 
 ## Two-Tier Licensing & Usage Guidelines
 
@@ -31,7 +32,7 @@ If you use the PrimateFace dataset or models, please cite:
 
 ```bibtex
 @article{parodi2025primateface,
-  title={PrimateFace: A Machine Learning Resource for Automated Face Analysis in Human and Non-human Primates},
+  title={PrimateFace: A machine learning resource for automated primate face analysis},
   author={Parodi, Felipe and Matelsky, Jordan K. and Lamacchia, Alessandro P. and Segado, Melanie and Jiang, Yaoguang and Regla-Vargas, Alejandra and Sofi, Liala and Kimock, Clare and Waller, Bridget M. and Platt, Michael L. and Kording, Konrad P.},
   journal={bioRxiv},
   year={2025},

@@ -143,8 +143,8 @@ faces = pf.analyze("macaque.jpg")
 
 io.to_dlc_csv(faces, "out/macaque_dlc.csv")       # Works in DeepLabCut & Lightning Pose
 io.to_coco_json(faces, "out/macaque_coco.json", image_path="macaque.jpg")
-io.to_sleap(faces, "out/macaque.slp")             # Requires: uv pip install -e ".[interop]"
-io.to_nwb(faces, "out/macaque.nwb")               # Requires: uv pip install -e ".[interop]"
+io.to_sleap(faces, "out/macaque.slp")             # Requires: pip install "primateface[interop]"
+io.to_nwb(faces, "out/macaque.nwb")               # Requires: pip install "primateface[interop]"
 ```
 
 For full import/export options (including `from_dlc`, `from_sleap`, and `to_dataframe`), see [Analysis Features & Data Export](analysis-and-io.md). For **BORIS** behavioral coding and video timestamping workflows (`lemur_video_timestamping.ipynb`), see [Interactive Tutorials](tutorials.md).

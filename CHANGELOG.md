@@ -14,10 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `ConvNeXt-Small` 69-genus primate face classifier
   - Universal Procrustes RBF `68→48` landmark converter (NumPy-only, ~1.3 ms/face on CPU, 2.6 MB artifact)
 - **Release Hygiene & Integrity**
+  - Published `primateface==1.0.0` to PyPI (`pip install primateface`) via GitHub OIDC Trusted Publishing with PEP 740 attestations and NumPy `>=1.24,<3` compatibility
+  - Zero-compile Python 3.12 `mmcv-lite` compatibility in `primateface/_processor.py`
   - SHA-256 checkpoint verification in model manager (`primateface/_model_manager.py`)
-  - Dyadic & multi-individual facial interaction starter notebook (`demos/notebooks/dyadic_facial_interaction.ipynb`)
-  - 5 curated, reproducible Jupyter tutorial notebooks under `demos/notebooks/`
-- **Data & Weights Distribution**
+  - 8 curated, reproducible Jupyter tutorial notebooks under `demos/notebooks/` (including `dyadic_facial_interaction.ipynb`)
+- **Data, Code & Weights Distribution**
+  - PyPI package: [https://pypi.org/project/primateface/](https://pypi.org/project/primateface/)
+  - Archival dataset manifests, annotations, and ViTPose-L weights on Zenodo: [https://doi.org/10.5281/zenodo.24690050](https://doi.org/10.5281/zenodo.24690050)
+  - Reproducible compute capsule on Code Ocean: [https://doi.org/10.24433/CO.7043334.v1](https://doi.org/10.24433/CO.7043334.v1)
   - Pretrained models on Hugging Face: [https://huggingface.co/fparodi/primateface-models](https://huggingface.co/fparodi/primateface-models)
   - Dataset on Hugging Face: [https://huggingface.co/datasets/fparodi/PrimateFace](https://huggingface.co/datasets/fparodi/PrimateFace)
   - Code & tutorials on GitHub: [https://github.com/KordingLab/PrimateFace](https://github.com/KordingLab/PrimateFace)
@@ -67,7 +71,10 @@ See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for information on how to contrib
 - [Project Showcase](https://kordinglab.com/PrimateFace/)
 - [Documentation](https://kordinglab.com/PrimateFace/docs/)
 - [Tutorials](https://kordinglab.com/PrimateFace/docs/guides/tutorials/)
-- [Paper](https://www.biorxiv.org/content/10.1101/2025.08.12.669927)
+- [PyPI](https://pypi.org/project/primateface/)
+- [Paper (bioRxiv)](https://www.biorxiv.org/content/10.1101/2025.08.12.669927)
+- [Zenodo Archive](https://doi.org/10.5281/zenodo.24690050)
+- [Code Ocean Capsule](https://doi.org/10.24433/CO.7043334.v1)
 - [Dataset (Hugging Face)](https://huggingface.co/datasets/fparodi/PrimateFace)
 - [Models (Hugging Face)](https://huggingface.co/fparodi/primateface-models)
 - [GitHub](https://github.com/KordingLab/PrimateFace)

@@ -8,10 +8,10 @@ Hit an error or seeing unexpected detections on your field footage? Start with t
 
 ### Wrong Python version or NumPy 2.x errors
 
-PrimateFace requires **Python >= 3.9** (**Python 3.10 recommended**) and pins **`numpy==1.26.4`** because current OpenMMLab (`mmcv` / `mmpose`) packages are not yet compatible with NumPy 2.x. If you see `AttributeError: _ARRAY_API not found` or `ImportError` inside `cv2` / `mmcv`:
+PrimateFace supports **Python >= 3.9** (**Python 3.12 recommended**) and **NumPy `>=1.24,<3`** (both NumPy 1.26 and NumPy 2.x). If you installed compiled `mmcv==2.1.0` via `openmim` on Python 3.10 and see `AttributeError: _ARRAY_API not found` or `ImportError` inside `mmcv`, either switch to the zero-compile Python 3.12 `mmcv-lite` setup below or pin NumPy 1.x for that legacy environment:
 
 ```bash
-uv pip install "numpy==1.26.4"
+pip install "numpy==1.26.4"
 ```
 
 ### `ModuleNotFoundError: No module named 'rfdetr'`
@@ -19,12 +19,21 @@ uv pip install "numpy==1.26.4"
 The default v1.0.0 Apache-2.0 face detector (`RF-DETR-M`) is installed via the `[rfdetr]` optional extra:
 
 ```bash
-uv pip install -e ".[rfdetr]"
+pip install "primateface[rfdetr]"
 ```
 
 ### `mmcv` / `mmpose` installation or compiled-extension errors
 
-OpenMMLab packages require matched versions (`mmengine==0.10.3`, `mmcv==2.1.0`, `mmdet==3.2.0`, `mmpose==1.3.2`). Always install them via **`openmim`** (which fetches **prebuilt binary wheels**—pre-compiled packages matching your PyTorch/CUDA version) rather than compiling from source. Because `mim` calls `pip` internally, create `uv` environments with `--seed` so `pip` is installed inside `.venv`:
+None of the `v1.0.0` pose backbones require compiled `mmcv` C++/CUDA extensions. On **Python 3.12** (or Google Colab), use the zero-compile pure-Python `mmcv-lite` install (~15 seconds, works with NumPy 2.x):
+
+```bash
+pip install "setuptools<81" cython
+pip install --no-build-isolation "mmengine>=0.10.3" "mmcv-lite==2.1.0" "mmpose==1.3.2"
+pip install --no-deps "mmdet==3.2.0" "mmpretrain==1.2.0"
+pip install terminaltables shapely importlib-metadata einops modelindex
+```
+
+If you specifically need compiled `mmcv==2.1.0` (e.g. for legacy `v0.1.0` MMDetection Cascade R-CNN), use Python 3.10 with `openmim` and `numpy==1.26.4` (create `uv` environments with `--seed` so `pip` is available):
 
 ```bash
 uv venv --python 3.10 --seed
