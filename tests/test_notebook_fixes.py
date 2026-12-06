@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import cv2
 import numpy as np
 import pandas as pd
 import pytest
@@ -86,14 +87,25 @@ def test_batch_video_export_cell_preserves_missed_frames_and_per_frame_coco(tmp_
         ]
     )
 
+    # Write a tiny 5-frame test video (64x48) so Cell 10 extracts real COCO frame JPEGs
+    video_path = tmp_path / "gorilla_6s.avi"
+    writer = cv2.VideoWriter(
+        str(video_path), cv2.VideoWriter_fourcc(*"MJPG"), 30.0, (64, 48)
+    )
+    assert writer.isOpened(), "Failed to create synthetic test video"
+    for i in range(5):
+        writer.write(np.full((48, 64, 3), i * 40, dtype=np.uint8))
+    writer.release()
+
     ns = {
+        "cv2": cv2,
         "np": np,
         "pd": pd,
         "Path": Path,
         "OUT_DIR": tmp_path,
-        "VIDEO_PATH": Path("gorilla_6s.mp4"),
+        "VIDEO_PATH": video_path,
         "frame_faces": frame_faces,
-        "frame_size": (640, 480),
+        "frame_size": (64, 48),
         "df": df,
     }
     exec(compile(cell_src, "batch_video_and_export.ipynb#cell10", "exec"), ns)
@@ -111,6 +123,11 @@ def test_batch_video_export_cell_preserves_missed_frames_and_per_frame_coco(tmp_
     assert len(coco_check["images"]) == 5
     assert [img["id"] for img in coco_check["images"]] == [1, 2, 3, 4, 5]
     assert [img["frame_idx"] for img in coco_check["images"]] == [0, 1, 2, 3, 4]
+    for img in coco_check["images"]:
+        img_file = tmp_path / img["file_name"]
+        assert img_file.exists()
+        loaded = cv2.imread(str(img_file))
+        assert loaded is not None and loaded.shape[:2] == (48, 64)
     assert len(coco_check["annotations"]) == 3
     assert [ann["image_id"] for ann in coco_check["annotations"]] == [1, 3, 5]
 
