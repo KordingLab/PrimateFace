@@ -154,8 +154,8 @@ from primateface.io import to_csv, to_coco_json, to_dlc_csv, to_sleap, to_nwb
 to_csv(faces, "results.csv", image_path="monkey.jpg")       # Ready for Excel or R
 to_coco_json(faces, "results.json", image_path="monkey.jpg")
 to_dlc_csv(faces, "results_dlc.csv")                        # Also Lightning Pose compatible
-to_sleap(faces, "results.slp")                              # uv pip install -e ".[interop]"
-to_nwb(faces, "session.nwb", session_description="Macaque vocalization session")  # uv pip install -e ".[interop]"
+to_sleap(faces, "results.slp")                              # pip install "primateface[interop]"
+to_nwb(faces, "session.nwb", session_description="Macaque vocalization session")  # pip install "primateface[interop]"
 ```
 
 ## Next Steps

@@ -27,10 +27,13 @@ Felipe Parodi<sup>1\*</sup>, Jordan K. Matelsky<sup>2,3</sup>, Alessandro P. Lam
 | Resource | Link / Identifier | What You Will Find |
 |---|---|---|
 | **Preprint (bioRxiv)** | [10.1101/2025.08.12.669927](https://www.biorxiv.org/content/10.1101/2025.08.12.669927) | Full manuscript, methods, and biological case studies. |
-| **GitHub (`v1.0.0`)** | [KordingLab/PrimateFace](https://github.com/KordingLab/PrimateFace) | MIT-licensed Python package, CLI, configs, notebooks, and `evals/`. |
+| **PyPI (`v1.0.0`)** | [pypi.org/project/primateface](https://pypi.org/project/primateface/) | Installable Python package (`pip install primateface` / `pip install "primateface[rfdetr]"`). |
+| **GitHub (`v1.0.0`)** | [KordingLab/PrimateFace](https://github.com/KordingLab/PrimateFace) | MIT-licensed source code, CLI, configs, 8 tutorial notebooks, and `evals/`. |
+| **Zenodo Archive** | [10.5281/zenodo.24690050](https://doi.org/10.5281/zenodo.24690050) | Archival `v1.0.0` manifests, COCO annotations, attribute predictions, and ViTPose-L weights. |
+| **Code Ocean Capsule** | [10.24433/CO.7043334.v1](https://doi.org/10.24433/CO.7043334.v1) | Reproducible Dockerfile compute capsule with bundled core weights and verified demos. |
 | **Hugging Face Models** | [fparodi/primateface-models](https://huggingface.co/fparodi/primateface-models) | Public `v1.0.0` pretrained weights (auto-downloaded by `primateface`). |
 | **Hugging Face Dataset** | [fparodi/PrimateFace](https://huggingface.co/datasets/fparodi/PrimateFace) | Curated `v1.0.0` manifests, COCO annotations, Tier-1 media, and Tier-2 hydration table (gated research access). |
-| **Reproducibility Map** | [Figure & Table Map](reproducibility.md) | 34-row mapping from every figure and table to scripts, checkpoints, and Source Data. |
+| **Reproducibility Map** | [Figure & Table Map](reproducibility.md) | Mapping from every figure and table to scripts, checkpoints, and Source Data. |
 
 ---
 
@@ -52,7 +55,7 @@ Felipe Parodi<sup>1\*</sup>, Jordan K. Matelsky<sup>2,3</sup>, Alessandro P. Lam
 
 ```bibtex
 @article{parodi2025primateface,
-  title   = {PrimateFace: A Machine Learning Resource for Automated Face Analysis in Human and Non-human Primates},
+  title   = {PrimateFace: A machine learning resource for automated primate face analysis},
   author  = {Parodi, Felipe and Matelsky, Jordan K. and Lamacchia, Alessandro P. and Segado, Melanie and Jiang, Yaoguang and Regla-Vargas, Alejandra and Sofi, Liala and Kimock, Clare and Waller, Bridget M. and Platt, Michael L. and Kording, Konrad P.},
   journal = {bioRxiv},
   year    = {2025},

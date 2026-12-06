@@ -9,7 +9,8 @@ Extract, visualize, and subsample DINOv2 image embeddings for primate face datas
 Requires Python `3.10+` (`>=3.9` supported) with PyTorch installed:
 
 ```bash
-uv pip install -e ".[dinov2]"
+pip install "primateface[dinov2]"
+# Or from a local git clone: uv pip install -e ".[dinov2]"
 ```
 
 ## Core Usage
@@ -75,11 +76,10 @@ python -m dinov2.dinov2_cli select \
 | `facebook/dinov2-large` | 300M | 1024 | `fps` — farthest-point diversity | `--n-clusters` (`100`), `--n-neighbors` (`15`) |
 | `facebook/dinov2-giant` | 1.1B | 1536 | `hybrid` *(default)* — K-means + FPS | `--min-dist` (`0.1`), `--metric` (`cosine`) |
 
-For patch/attention maps (`python -m dinov2.dinov2_cli patches --images ./images/ --output ./patches/`), memory tuning, and internals, see [dinov2_docs.md](dinov2_docs.md).
+For patch/attention maps (`python -m dinov2.dinov2_cli patches --images ./images/ --output ./patches/`) and empirical selection recommendations, see the [Annotation & Selection Guide](../docs/guides/annotation-and-selection.md).
 
 ## Documentation
 
-- **[DINOv2 Module Reference](dinov2_docs.md)** — Patch/attention visualization, API internals, and performance notes
-- **[Annotation & Selection Guide](../docs/guides/annotation-and-selection.md)** — Pseudo-labeling workflow and empirical selection tips
+- **[Annotation & Selection Guide](../docs/guides/annotation-and-selection.md)** — Pseudo-labeling workflow, DINOv2 UMAP visualization, and empirical selection tips
 - **[Main Documentation](https://kordinglab.com/PrimateFace/docs/)** — Complete PrimateFace documentation
 - **[DINOv2 Paper](https://arxiv.org/abs/2304.07193)** — Oquab et al. (2023)

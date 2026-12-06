@@ -1,0 +1,94 @@
+cff-version: 1.2.0
+title: "PrimateFace: A machine learning resource for automated primate face analysis"
+message: "If you use PrimateFace code, pretrained models, or dataset resources in your research, please cite the manuscript below."
+type: software
+version: "1.0.0"
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/KordingLab/PrimateFace"
+url: "https://kordinglab.com/PrimateFace/"
+identifiers:
+  - type: doi
+    value: "10.1101/2025.08.12.669927"
+    description: "bioRxiv preprint"
+  - type: doi
+    value: "10.5281/zenodo.24690050"
+    description: "Zenodo v1.0.0 dataset manifests, annotations, and archival weights"
+  - type: doi
+    value: "10.24433/CO.7043334.v1"
+    description: "Code Ocean reproducible compute capsule"
+keywords:
+  - primate face analysis
+  - computer vision
+  - face detection
+  - facial landmarks
+  - pose estimation
+  - primatology
+  - neuroethology
+  - deep learning
+authors:
+  - family-names: Parodi
+    given-names: Felipe
+    email: fparodi@upenn.edu
+    affiliation: "Department of Neuroscience, University of Pennsylvania"
+  - family-names: Matelsky
+    given-names: Jordan K.
+    affiliation: "Department of Bioengineering, University of Pennsylvania; Johns Hopkins University Applied Physics Laboratory"
+  - family-names: Lamacchia
+    given-names: Alessandro P.
+    affiliation: "Department of Pathobiology, School of Veterinary Medicine, University of Pennsylvania"
+  - family-names: Segado
+    given-names: Melanie
+    affiliation: "Department of Bioengineering, University of Pennsylvania"
+  - family-names: Jiang
+    given-names: Yaoguang
+    affiliation: "Department of Neuroscience, University of Pennsylvania"
+  - family-names: Regla-Vargas
+    given-names: Alejandra
+    affiliation: "Department of Sociology, University of Pennsylvania"
+  - family-names: Sofi
+    given-names: Liala
+    affiliation: "Department of Neuroscience, University of Pennsylvania"
+  - family-names: Kimock
+    given-names: Clare
+    affiliation: "Department of Psychology, Nottingham Trent University"
+  - family-names: Waller
+    given-names: Bridget M.
+    affiliation: "Department of Psychology, Nottingham Trent University"
+  - family-names: Platt
+    given-names: Michael L.
+    email: mplatt@pennmedicine.upenn.edu
+    affiliation: "Department of Neuroscience, University of Pennsylvania"
+  - family-names: Kording
+    given-names: Konrad P.
+    email: kording@upenn.edu
+    affiliation: "Department of Neuroscience, University of Pennsylvania; CIFAR"
+preferred-citation:
+  type: article
+  title: "PrimateFace: A machine learning resource for automated primate face analysis"
+  authors:
+    - family-names: Parodi
+      given-names: Felipe
+    - family-names: Matelsky
+      given-names: Jordan K.
+    - family-names: Lamacchia
+      given-names: Alessandro P.
+    - family-names: Segado
+      given-names: Melanie
+    - family-names: Jiang
+      given-names: Yaoguang
+    - family-names: Regla-Vargas
+      given-names: Alejandra
+    - family-names: Sofi
+      given-names: Liala
+    - family-names: Kimock
+      given-names: Clare
+    - family-names: Waller
+      given-names: Bridget M.
+    - family-names: Platt
+      given-names: Michael L.
+    - family-names: Kording
+      given-names: Konrad P.
+  journal: "bioRxiv"
+  year: 2025
+  doi: "10.1101/2025.08.12.669927"

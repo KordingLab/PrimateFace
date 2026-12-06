@@ -48,7 +48,7 @@ Primate photographs online carry different copyright terms. To maximize openness
 
 ## Hugging Face `v1.0.0` Dataset File Map
 
-The `v1.0.0` dataset release is hosted on **[Hugging Face Datasets (`fparodi/PrimateFace`)](https://huggingface.co/datasets/fparodi/PrimateFace)** (gated research access), with pretrained model checkpoints hosted on **[Hugging Face Models (`fparodi/primateface-models`)](https://huggingface.co/fparodi/primateface-models)** and code on **[GitHub (`KordingLab/PrimateFace`)](https://github.com/KordingLab/PrimateFace)**.
+The `v1.0.0` dataset release is archived on **[Zenodo (`10.5281/zenodo.24690050`)](https://doi.org/10.5281/zenodo.24690050)** and mirrored for programmatic access on **[Hugging Face Datasets (`fparodi/PrimateFace`)](https://huggingface.co/datasets/fparodi/PrimateFace)** (gated research access), with pretrained model checkpoints on **[Hugging Face Models (`fparodi/primateface-models`)](https://huggingface.co/fparodi/primateface-models)**, package releases on **[PyPI (`primateface`)](https://pypi.org/project/primateface/)**, and code on **[GitHub (`KordingLab/PrimateFace`)](https://github.com/KordingLab/PrimateFace)**.
 
 | File in `v1.0.0` Release | Format | Contents |
 |---|---|---|

@@ -171,9 +171,9 @@ QUICKSTART_STEPS = [
         "desc": "Install with pip or uv on Linux, macOS, or Windows. Core code is MIT-licensed with no AGPL dependencies.",
         "filename": "terminal",
         "code": (
-            "pip install primateface\n\n"
-            "# Or run in Google Colab without local installation:\n"
-            "# see Docs -> Tutorials"
+            "pip install \"primateface[rfdetr]\"\n\n"
+            "# Core package only: pip install primateface\n"
+            "# Or run zero-setup in Google Colab: Docs -> Tutorials"
         ),
     },
     {
@@ -199,9 +199,11 @@ QUICKSTART_STEPS = [
         "filename": "convert.sh",
         "code": (
             "python landmark-converter/convert_coco_68to48.py \\\n"
-            "  --input preds_68.json \\\n"
-            "  --output preds_48.json\n"
-            "# Pure NumPy · 1.27 ms/face on CPU"
+            "  --model-path models/primateface_68to48_procrustes_krr_v1.0.0.npz \\\n"
+            "  --coco-json preds_68kpts.json \\\n"
+            "  --image-dir ./images \\\n"
+            "  --output-dir ./out_48kpts\n"
+            "# Pure NumPy · ~1.3 ms/face on CPU"
         ),
     },
 ]
@@ -1293,11 +1295,17 @@ def render_html(
           <a class="link-apple" href="{html.escape(db)}/" target="_blank" rel="noopener">Read documentation <span aria-hidden="true">&#8250;</span></a>
         </div>
         <div class="hero-links-quiet">
+          <a href="https://pypi.org/project/primateface/" target="_blank" rel="noopener">PyPI (v1.0.0)</a>
+          <span aria-hidden="true">&middot;</span>
           <a href="https://github.com/KordingLab/PrimateFace" target="_blank" rel="noopener">GitHub (MIT)</a>
           <span aria-hidden="true">&middot;</span>
-          <a href="https://huggingface.co/fparodi/primateface-models" target="_blank" rel="noopener">Hugging Face Models</a>
+          <a href="https://doi.org/10.5281/zenodo.24690050" target="_blank" rel="noopener">Zenodo Archive</a>
           <span aria-hidden="true">&middot;</span>
-          <a href="https://huggingface.co/datasets/fparodi/PrimateFace" target="_blank" rel="noopener">Hugging Face Dataset</a>
+          <a href="https://doi.org/10.24433/CO.7043334.v1" target="_blank" rel="noopener">Code Ocean</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="https://huggingface.co/fparodi/primateface-models" target="_blank" rel="noopener">HF Models</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="https://huggingface.co/datasets/fparodi/PrimateFace" target="_blank" rel="noopener">HF Dataset</a>
           <span aria-hidden="true">&middot;</span>
           <a href="https://www.biorxiv.org/content/10.1101/2025.08.12.669927" target="_blank" rel="noopener">bioRxiv Preprint</a>
         </div>
@@ -1314,7 +1322,7 @@ def render_html(
           </div>
           <div class="fact-item">
             <div class="fact-title">Available via</div>
-            <div class="fact-sub">MMPose, DeepLabCut 3, Lightning Pose 2, SLEAP&#8209;NN, and Hugging Face.</div>
+            <div class="fact-sub">PyPI, MMPose, DeepLabCut 3, Lightning Pose 2, SLEAP&#8209;NN, Zenodo, and Hugging Face.</div>
           </div>
         </div>
       </div>
@@ -1513,8 +1521,11 @@ def render_html(
         </div>
 
         <div class="resource-row">
+          <a href="https://pypi.org/project/primateface/" target="_blank" rel="noopener">PyPI Package &#8250;</a>
           <a href="https://github.com/KordingLab/PrimateFace" target="_blank" rel="noopener">GitHub Repository &#8250;</a>
           <a href="{html.escape(db)}/" target="_blank" rel="noopener">Full Documentation &#8250;</a>
+          <a href="https://doi.org/10.5281/zenodo.24690050" target="_blank" rel="noopener">Zenodo Archive &#8250;</a>
+          <a href="https://doi.org/10.24433/CO.7043334.v1" target="_blank" rel="noopener">Code Ocean Capsule &#8250;</a>
           <a href="https://huggingface.co/fparodi/primateface-models" target="_blank" rel="noopener">Hugging Face Models &#8250;</a>
           <a href="https://huggingface.co/datasets/fparodi/PrimateFace" target="_blank" rel="noopener">Hugging Face Dataset &#8250;</a>
           <a href="https://www.biorxiv.org/content/10.1101/2025.08.12.669927" target="_blank" rel="noopener">bioRxiv Preprint &#8250;</a>

@@ -100,9 +100,9 @@ Save `Face` detections directly to spreadsheets or behavioral pose-tracking form
 | `to_dlc_csv(faces, output_path, scorer="primateface")` | DeepLabCut / Lightning Pose CSV | Export | MultiIndex `(scorer, bodyparts, coords)` CSV compatible with both DLC and LP. |
 | `to_dlc_h5(faces, output_path, scorer="primateface")` | DeepLabCut / Lightning Pose HDF5 | Export | Compact binary `.h5` (`key="df_with_missing"`). |
 | `from_dlc(h5_or_csv_path)` | DeepLabCut / Lightning Pose | Import | Reads `.h5`, `.hdf5`, or `.csv` MultiIndex predictions. |
-| `to_sleap(faces, output_path, video_path=None, frame_idx=0)` | SLEAP `.slp` | Export | Requires `uv pip install -e ".[interop]"` (`sleap-io`). |
+| `to_sleap(faces, output_path, video_path=None, frame_idx=0)` | SLEAP `.slp` | Export | Requires `pip install "primateface[interop]"` (`sleap-io`). |
 | `from_sleap(slp_path)` | SLEAP `.slp` | Import | Loads frame/instance landmarks from `.slp` into a DataFrame. |
-| `to_nwb(faces, output_path, session_description=..., timestamps=None)` | NWB `.nwb` (`ndx-pose`) | Export | Neurodata Without Borders format; requires `uv pip install -e ".[interop]"`. |
+| `to_nwb(faces, output_path, session_description=..., timestamps=None)` | NWB `.nwb` (`ndx-pose`) | Export | Neurodata Without Borders format; requires `pip install "primateface[interop]"`. |
 | `from_nwb(nwb_path, pose_estimation_name=None)` | NWB `.nwb` | Import | Reads `PoseEstimation` timestamps, coordinates, and confidences. |
 
 ---

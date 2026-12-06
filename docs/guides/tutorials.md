@@ -39,15 +39,15 @@ The fastest way to learn PrimateFace is to run one of our **8 self-contained Jup
     Complete [Installation](../getting-started/installation.md), install the `[dev]` extras, and launch JupyterLab:
 
     ```bash
-    uv pip install -e ".[rfdetr,dev]"
+    pip install "primateface[rfdetr,dev]"
     jupyter lab demos/notebooks/
     ```
 
     Optional extras for specific notebooks:
 
-    - **`macaque_face_recognition.ipynb`:** `uv pip install -e ".[embedding,megadescriptor,dinov2]"`
-    - **`howler_vocal_motor_coupling.ipynb`:** `uv pip install librosa soundfile`
-    - **`quickstart.ipynb` SLEAP/NWB export cells:** `uv pip install -e ".[interop]"`
+    - **`macaque_face_recognition.ipynb`:** `pip install "primateface[embedding,megadescriptor,dinov2]"`
+    - **`howler_vocal_motor_coupling.ipynb`:** `pip install librosa soundfile`
+    - **`quickstart.ipynb` SLEAP/NWB export cells:** `pip install "primateface[interop]"`
 
 ## Next Steps
 

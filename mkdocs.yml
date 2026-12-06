@@ -1,6 +1,6 @@
 site_name: PrimateFace
 site_url: https://kordinglab.com/PrimateFace/docs/
-site_description: An open machine learning resource for automated cross-species primate face analysis
+site_description: A machine learning resource for automated primate face analysis
 site_author: Kording Lab & Platt Lab
 
 repo_name: KordingLab/PrimateFace
