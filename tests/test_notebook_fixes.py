@@ -9,13 +9,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import matplotlib
 import numpy as np
 import pandas as pd
 import pytest
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 NOTEBOOKS_DIR = REPO_ROOT / "demos" / "notebooks"
@@ -156,7 +152,6 @@ def test_lemur_timestamping_handles_zero_retained_tracks(
         "json": json,
         "np": np,
         "pd": pd,
-        "plt": plt,
         "Path": Path,
         "Dict": dict,
         "List": list,
@@ -190,8 +185,14 @@ def test_lemur_timestamping_handles_zero_retained_tracks(
     assert ns["overall_metrics"]["num_tracks"] == 0
     assert ns["overall_metrics"]["total_bouts"] == 0
 
+    matplotlib = pytest.importorskip("matplotlib")
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ns["plt"] = plt
     with patch.object(plt, "show"):
         exec(compile(cell13_src, "lemur_video_timestamping.ipynb#cell13", "exec"), ns)
+    plt.close("all")
     assert (tmp_path / "timestamping_summary.png").exists()
 
     exec(compile(cell15_src, "lemur_video_timestamping.ipynb#cell15", "exec"), ns)
