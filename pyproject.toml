@@ -32,7 +32,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "numpy==1.26.4",
+    "numpy>=1.24,<3",
     "opencv-python>=4.5.0",
     "pillow>=10.0.0",
     "tqdm>=4.60.0",
