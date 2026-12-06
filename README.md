@@ -3,6 +3,10 @@
 # PrimateFace: A machine learning resource for automated primate face analysis
 
 <p align="center">
+  <a href="https://pypi.org/project/primateface/">
+    <img src="https://img.shields.io/pypi/v/primateface?color=blue" alt="PyPI">
+  </a>
+  &nbsp;&nbsp;
   <a href="https://www.biorxiv.org/content/10.1101/2025.08.12.669927">
     <img src="https://img.shields.io/badge/Preprint-bioRxiv-orange" alt="bioRxiv">
   </a>
@@ -32,13 +36,19 @@
 
 ## Quick Start
 
+Install from PyPI (plus the zero-compile MMPose backend below for 68-point landmarks):
+
+```bash
+pip install "primateface[rfdetr]"
+```
+
 ```python
 import primateface
 pf = primateface.PrimateFace()
 faces = pf.analyze("demos/ateles_000003.jpeg")
 ```
 
-*(Full 68-point landmark inference via `PrimateFace()` requires MMPose — see [demos/README.md](demos/README.md) or launch any zero-setup [Google Colab notebook](https://kordinglab.com/PrimateFace/docs/guides/tutorials/). Detection, 69-genus classification, and `68 ↔ 48` conversion run without MMPose.)*
+> **Prerequisite for `PrimateFace()`:** `PrimateFace()` runs both face detection (`RF-DETR-M`) and 68-point landmark estimation (`HRNetV2-W18` by default) and requires **MMPose** — follow the 15-second zero-compile Python 3.12 setup in the [Installation Guide](https://kordinglab.com/PrimateFace/docs/getting-started/installation/#step-4-install-a-68-point-pose-backend) (or [demos/README.md](demos/README.md)), or run immediately in [Google Colab](https://kordinglab.com/PrimateFace/docs/guides/tutorials/). Standalone detection (`RF-DETR-M`), 69-genus classification, and `68 ↔ 48` landmark conversion run without MMPose.
 
 - Browse the [Hugging Face Dataset](https://huggingface.co/datasets/fparodi/PrimateFace) for annotations, provenance metadata, and Tier-1 images.
 - Run the **8 self-contained [tutorial notebooks](demos/notebooks/)** locally or in [Google Colab](https://kordinglab.com/PrimateFace/docs/guides/tutorials/).
@@ -72,34 +82,38 @@ tests/                   # Unit tests
 
 ## Installation
 
-We recommend [`uv`](https://docs.astral.sh/uv/) with Python 3.10+ (`>=3.9`) and PyTorch matching your CUDA version ([pytorch.org](https://pytorch.org/get-started/locally/)):
+PrimateFace is published on [PyPI](https://pypi.org/project/primateface/). We recommend [`uv`](https://docs.astral.sh/uv/) (or standard `pip`) with Python 3.12 (`>=3.9`) and PyTorch matching your CUDA version ([pytorch.org](https://pytorch.org/get-started/locally/)):
 
 ```bash
-uv venv --python 3.10
+uv venv --python 3.12 --seed
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 
-# Install PyTorch (CUDA 12.4 example; use .../whl/cpu for CPU-only)
+# 1. Install PyTorch (CUDA 12.4 example; use .../whl/cpu for CPU-only)
 uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
 
-# Install PrimateFace from a local clone (recommended: core + RF-DETR-M + DINOv2 + GUI + dev)
-uv pip install -e ".[rfdetr,dinov2,gui,dev]"
+# 2. Install PrimateFace from PyPI (with the recommended Apache-2.0 RF-DETR-M detector)
+pip install "primateface[rfdetr]"
 
-# Or install directly from GitHub without cloning:
-# uv pip install "primateface[rfdetr] @ git+https://github.com/KordingLab/PrimateFace.git"
+# Core package only (analysis, I/O, CLI, 68<->48 conversion):
+# pip install primateface
+
+# Or install editable from a local clone (to run standalone scripts/demos or develop):
+# git clone https://github.com/KordingLab/PrimateFace.git && cd PrimateFace
+# uv pip install -e ".[rfdetr,dinov2,gui,dev]"
 ```
 
-Individual optional extras: `rfdetr` (Apache-2.0 RF-DETR-M detector), `dinov2` (DINOv2 feature extraction), `gui` (pseudo-labeling tools), `dev` (pytest & tooling).
+Individual optional extras: `rfdetr` (Apache-2.0 RF-DETR-M detector), `interop` (SLEAP/NWB export), `dinov2` (DINOv2 feature extraction), `embedding` (ArcFace), `megadescriptor` (MegaDescriptor), `gui` (pseudo-labeling tools), `dev` (pytest & tooling).
 
-### Optional Pose & Tracking Frameworks
+### 68-Point Pose Backends (Required for `PrimateFace()`)
 
-- **MMDetection / MMPose** (`ViTPose-L`, `RTMPose-M`, `HRNetV2-W18`): [demos/README.md](demos/README.md) & `configs/release_v1.0.0/`
+- **MMDetection / MMPose** (`ViTPose-L`, `RTMPose-M`, `HRNetV2-W18` — 15 s zero-compile install on Python 3.12): [Installation Guide](https://kordinglab.com/PrimateFace/docs/getting-started/installation/#step-4-install-a-68-point-pose-backend) & [demos/README.md](demos/README.md)
 - **DeepLabCut 3.0.2:** [evals/dlc/README.md](evals/dlc/README.md)
 - **Lightning Pose 2.0:** [evals/lightning_pose/README.md](evals/lightning_pose/README.md)
 - **SLEAP-NN:** [evals/sleap/README.md](evals/sleap/README.md)
 
 ## Tutorials & Links
 
-[Project Website](https://kordinglab.com/PrimateFace/) · [Documentation](https://kordinglab.com/PrimateFace/docs/) · [Tutorials](https://kordinglab.com/PrimateFace/docs/guides/tutorials/) · [HF Dataset](https://huggingface.co/datasets/fparodi/PrimateFace) · [HF Models](https://huggingface.co/fparodi/primateface-models) · [GitHub](https://github.com/KordingLab/PrimateFace)
+[Project Website](https://kordinglab.com/PrimateFace/) · [Documentation](https://kordinglab.com/PrimateFace/docs/) · [Tutorials](https://kordinglab.com/PrimateFace/docs/guides/tutorials/) · [PyPI](https://pypi.org/project/primateface/) · [HF Dataset](https://huggingface.co/datasets/fparodi/PrimateFace) · [HF Models](https://huggingface.co/fparodi/primateface-models) · [GitHub](https://github.com/KordingLab/PrimateFace)
 
 | Tutorial | Description |
 |----------|-------------|

@@ -19,31 +19,27 @@ A **CPU** is the standard processor in any laptop or desktop; a **GPU** (specifi
 | **68↔48 landmark conversion** (NumPy-only) | Instant (~1.3 ms per face) | Not needed |
 | **Fine-tuning models** on a new species | Not recommended | Required |
 
-## Step 1: Clone the repository and create an environment
+## Step 1: Create a Python environment
 
-Open **Terminal** (Mac), **PowerShell** (Windows), or the built-in terminal in VS Code, and make sure [Git](https://git-scm.com/downloads) is installed (`git --version`). Below you will create an isolated Python environment (`.venv`) so PrimateFace's libraries never interfere with other software on your computer. Each time you open a new terminal later, re-run `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows) inside the `PrimateFace` folder to re-enter your environment.
+Open **Terminal** (Mac), **PowerShell** (Windows), or the built-in terminal in VS Code. Below you will create an isolated Python 3.12 environment (`.venv`) so PrimateFace's libraries never interfere with other software on your computer. Each time you open a new terminal later, re-run `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows) to re-enter your environment.
 
 We recommend [`uv`](https://docs.astral.sh/uv/), a fast Python environment manager. If you prefer standard `pip`, switch to the `pip + venv` tab below.
 
 === "Recommended (`uv`)"
 
-    First install `uv` if you don't have it yet ([install instructions](https://docs.astral.sh/uv/getting-started/installation/)), then clone PrimateFace and create a Python 3.10 environment (`--seed` includes `pip`, which Step 4 needs):
+    First install `uv` if you don't have it yet ([install instructions](https://docs.astral.sh/uv/getting-started/installation/)), then create a Python 3.12 environment (`--seed` includes `pip`, which Step 4 uses):
 
     ```bash
-    git clone https://github.com/KordingLab/PrimateFace.git
-    cd PrimateFace
-    uv venv --python 3.10 --seed
+    uv venv --python 3.12 --seed
     source .venv/bin/activate  # On Windows: .venv\Scripts\activate
     ```
 
 === "Standard (`pip + venv`)"
 
-    With Python 3.10 installed on your machine:
+    With Python 3.12 (or 3.10+) installed on your machine:
 
     ```bash
-    git clone https://github.com/KordingLab/PrimateFace.git
-    cd PrimateFace
-    python3.10 -m venv .venv
+    python3.12 -m venv .venv
     source .venv/bin/activate  # On Windows: .venv\Scripts\activate
     pip install --upgrade pip
     ```
@@ -74,13 +70,25 @@ python -c "import torch; print(f'PyTorch {torch.__version__}, GPU available: {to
 
 ## Step 3: Install PrimateFace
 
-Install the core library together with the recommended `RF-DETR-M` face detector (permissively licensed under Apache-2.0 — safe for academic and commercial projects; zero AGPL). Here `-e ".[rfdetr]"` installs the folder you just downloaded plus the RF-DETR-M face detector:
+Install PrimateFace directly from [PyPI](https://pypi.org/project/primateface/) together with the recommended `RF-DETR-M` face detector (permissively licensed under Apache-2.0 — safe for academic and commercial projects; zero AGPL). Clone the repository only if you also want the standalone scripts under `demos/` or `evals/`:
 
-```bash
-uv pip install -e ".[rfdetr]"
-```
+=== "From PyPI (Recommended)"
 
-You can add optional feature packs at any time by listing them inside the brackets (for example, `uv pip install -e ".[rfdetr,interop,gui]"`):
+    ```bash
+    pip install "primateface[rfdetr]"
+    ```
+
+    *(Core library without `RF-DETR-M`: `pip install primateface`. With `uv`: `uv pip install "primateface[rfdetr]"`.)*
+
+=== "From a local Git clone (demos & development)"
+
+    ```bash
+    git clone https://github.com/KordingLab/PrimateFace.git
+    cd PrimateFace
+    uv pip install -e ".[rfdetr]"
+    ```
+
+You can add optional feature packs at any time by listing them inside the brackets (for example, `pip install "primateface[rfdetr,interop,gui]"`):
 
 | Extra | What it adds | When you need it |
 | :--- | :--- | :--- |
